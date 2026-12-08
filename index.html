@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="La boda de Isabel Vegas Villalmanzo y Patxi Apoita Sanz. 15 de mayo de 2027, Castillo de Batres.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf8f3">
+  <link rel="canonical" href="https://patxiapoitasanz-oss.github.io/boda-v3/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Isabel &amp; Patxi · Nos casamos">
+  <meta property="og:description" content="15 de mayo de 2027 · Castillo de Batres, Madrid">
+  <meta property="og:url" content="https://patxiapoitasanz-oss.github.io/boda-v3/">
+  <meta property="og:image" content="https://patxiapoitasanz-oss.github.io/boda-v3/assets/portada-compartir-fotomaton.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Isabel y Patxi sonríen en el fotomatón mientras Isabel enseña el anillo. 15 de mayo de 2027, Castillo de Batres.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Isabel &amp; Patxi · 15 de mayo de 2027</title>
+  <link rel="icon" href="assets/monograma.png" type="image/png">
+  <link rel="preload" href="assets/avion.webp" as="image" type="image/webp">
+  <link rel="preload" as="image" imagesrcset="assets/fotos/portada-foto8-sm.webp 600w, assets/fotos/portada-foto8.webp 1000w" imagesizes="(max-width: 740px) 80vw, 42vw" fetchpriority="high">
+  <link rel="preload" href="assets/fonts/baskervville.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilos.css?v=3.12">
+  <script>
+    const flightVisitKey = "isabel-patxi:v3:vuelo";
+    let flightSeen = false;
+    try { flightSeen = sessionStorage.getItem(flightVisitKey) === "visto"; } catch {}
+    const openingAtCover = !flightSeen && (!location.hash || location.hash === "#inicio") &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      performance.getEntriesByType("navigation")[0]?.type !== "back_forward";
+    if ((openingAtCover || location.hash === "#vuelo") && "animate" in Element.prototype &&
+        window.HTMLDialogElement?.prototype.showModal) {
+      document.documentElement.classList.add("flight-pending");
+      window.setTimeout(() => document.documentElement.classList.remove("flight-pending"), 1800);
+    }
+  </script>
+  <script src="config.js" defer></script>
+  <script src="boda.js?v=3.10" defer></script>
+  <script src="programa.js?v=3.8" defer></script>
+  <script src="detalles.js?v=3.5" defer></script>
+</head>
+<body>
+  <svg class="ink-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="tinta-avion" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0
+                                             0 0 0 0 0
+                                             0 0 0 0 0
+                                             -.2126 -.7152 -.0722 0 1" result="trazos"/>
+        <feComposite in="trazos" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="tinta-granate">
+        <feFlood/>
+        <feComposite in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="tinta-papeleria" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0
+                                             0 0 0 0 0
+                                             0 0 0 0 0
+                                             0 -1.16438 0 0 1.16438" result="densidad"/>
+        <feFlood/>
+        <feComposite in2="densidad" operator="in" result="tinta"/>
+        <feFlood class="tono-papel" result="papel"/>
+        <feComposite in="tinta" in2="papel" operator="over"/>
+        <feComposite in2="SourceAlpha" operator="in"/>
+      </filter>
+      <filter id="tinta-monograma-clara" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 0
+                                             0 0 0 0 0
+                                             0 0 0 0 0
+                                             2.8 -2.8 0 0 -.16" result="trazos"/>
+        <feComposite in="trazos" in2="SourceAlpha" operator="in" result="tinta"/>
+        <feFlood/>
+        <feComposite in2="tinta" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+  <div class="flight-sky" aria-hidden="true"></div>
+  <dialog class="flight-scene" id="vuelo" aria-label="El avión de Isabel y Patxi trae la portada de la invitación">
+    <button class="flight-skip" type="button" autofocus>Saltar entrada</button>
+  </dialog>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand-home" href="#inicio" aria-label="Isabel y Patxi, inicio">
+        <img src="assets/avion.webp" alt="" width="330" height="253">
+      </a>
+      <nav class="navigation" id="navegacion" aria-label="Navegación principal">
+        <a href="#celebracion">El programa</a>
+        <a href="#galeria">Parte de nuestra historia</a>
+        <a href="#preguntas">Preguntas frecuentes</a>
+        <a href="#regalo">Regalo</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="nav-rsvp" href="#confirmar">Confirmar asistencia</a>
+      <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navegacion">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero wrap" id="inicio" aria-labelledby="titulo">
+      <div class="flight-tow" aria-hidden="true">
+        <img class="flight-plane" src="assets/avion.webp" width="330" height="253" alt="">
+        <svg class="flight-cord" viewBox="0 0 100 20" preserveAspectRatio="none" focusable="false"><path d="M0 5Q47 16 100 5"/></svg>
+      </div>
+      <div class="hero-layout">
+        <div class="hero-heading">
+          <p class="eyebrow hero-date"><time datetime="2027-05-15">Sábado, 15 de mayo de 2027</time></p>
+          <h1 id="titulo">Isabel <span><em>&amp;</em> Patxi</span></h1>
+          <dl class="hero-details">
+            <div><dt>Lugar</dt><dd>Castillo de Batres, Madrid</dd></div>
+            <div><dt>Ceremonia</dt><dd><time datetime="2027-05-15T13:00:00+02:00">13:00</time></dd></div>
+          </dl>
+        </div>
+        <div class="cover-photos">
+          <img class="cover-print" src="assets/fotos/portada-foto8.webp"
+               srcset="assets/fotos/portada-foto8-sm.webp 600w, assets/fotos/portada-foto8.webp 1000w"
+               sizes="(max-width: 740px) 80vw, 42vw" fetchpriority="high"
+               alt="Isabel y Patxi se miran y sonríen delante de un neón, en blanco y negro" width="1000" height="667">
+          <img class="cover-strip" src="assets/fotos/fotomaton.webp" width="571" height="1330"
+               srcset="assets/fotos/fotomaton-280.webp 280w, assets/fotos/fotomaton.webp 571w"
+               sizes="(max-width: 740px) min(23vw, 100px), min(10vw, 140px)"
+               alt="Tira de fotomatón con Isabel enseñando su anillo junto a Patxi">
+          <img class="hero-lettering" src="assets/nos-casamos.png" alt="Nos casamos" width="1166" height="264">
+        </div>
+      </div>
+      <div class="hero-tools">
+        <a href="isabel-y-patxi.ics" download>
+          <img class="calendar-illustration" data-illustration="calendario" src="assets/calendario.webp" width="168" height="161" alt="">
+          Guardar en el calendario
+        </a>
+        <button class="flight-replay" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4.5 10a7.7 7.7 0 1 1 .8 6M4 5.5V10h4.5"/></svg>
+          Volver a ver el vuelo
+        </button>
+      </div>
+    </section>
+
+    <section class="countdown" aria-label="Cuenta atrás">
+      <div class="wrap countdown-inner">
+        <div class="countdown-grid" id="cuenta" role="group" aria-label="Tiempo restante hasta la ceremonia" hidden>
+          <div><span data-unit="days">00</span><small>Días</small></div>
+          <div><span data-unit="hours">00</span><small>Horas</small></div>
+          <div><span data-unit="minutes">00</span><small>Minutos</small></div>
+          <div><span data-unit="seconds">00</span><small>Segundos</small></div>
+        </div>
+        <p id="cuenta-fallback">Sábado, 15 de mayo de 2027</p>
+      </div>
+    </section>
+
+    <section class="event wrap section" aria-labelledby="celebracion-titulo">
+      <div class="program-heading" data-reveal id="celebracion">
+        <p class="eyebrow">La celebración</p>
+        <h2 id="celebracion-titulo">El programa <em>del día</em></h2>
+      </div>
+      <div class="program-layout">
+        <div class="timetable">
+          <p class="program-date"><time datetime="2027-05-15">Sábado, 15 de mayo</time></p>
+          <div class="programme" data-programme>
+            <svg class="programme-route" viewBox="0 0 1000 1400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M 214 169
+                C 356 229 588 167 762 181
+                C 907 193 963 219 957 300
+                C 951 394 876 430 733 416
+                C 560 399 394 366 226 384
+                C 101 398 42 426 44 500
+                C 47 590 129 631 282 614
+                C 473 592 633 563 801 583
+                C 930 599 964 629 957 700
+                C 948 800 871 828 738 813
+                C 574 795 405 768 236 783
+                C 92 796 38 827 44 900
+                C 50 985 135 1009 292 997
+                C 482 982 651 968 806 984
+                C 933 1003 966 1030 957 1100
+                C 946 1196 865 1226 734 1212
+                C 569 1194 399 1169 238 1186
+                C 91 1202 40 1236 44 1300
+                C 46 1392 126 1396 307 1391
+                C 487 1382 715 1372 836 1393"/>
+            </svg>
+            <ol class="programme-stops" aria-label="Horario de la boda" role="list">
+              <li class="programme-stop">
+                <img src="assets/programa/ida.webp" width="282" height="139" loading="lazy" alt="">
+                <p><time datetime="2027-05-15T11:45:00+02:00">11:45</time> <span>Autobús de ida</span></p>
+              </li>
+              <li class="programme-stop">
+                <img src="assets/programa/ceremonia.webp" width="511" height="247" loading="lazy" alt="">
+                <p><time datetime="2027-05-15T13:00:00+02:00">13:00</time> <span>Ceremonia</span></p>
+              </li>
+              <li class="programme-stop">
+                <img src="assets/programa/coctel.webp" width="244" height="181" loading="lazy" alt="">
+                <p><time datetime="2027-05-15T14:00:00+02:00">14:00</time> <span>Cóctel</span></p>
+              </li>
+              <li class="programme-stop">
+                <img src="assets/programa/banquete.webp" width="416" height="231" loading="lazy" alt="">
+                <p><time datetime="2027-05-15T16:00:00+02:00">16:00</time> <span>Banquete</span></p>
+              </li>
+              <li class="programme-stop">
+                <div class="disco-illustration" data-illustration="discoteca" aria-hidden="true">
+                  <img src="assets/programa/fiesta.webp" width="243" height="199" loading="lazy" alt="">
+                  <svg class="disco-sparks" viewBox="0 0 243 199" focusable="false">
+                    <path d="M118 51q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z"/>
+                    <path d="M165 76q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z"/>
+                    <path d="M92 101q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z"/>
+                  </svg>
+                </div>
+                <p><time datetime="2027-05-15T19:00:00+02:00">19:00</time> <span>Fiesta</span></p>
+              </li>
+              <li class="programme-stop programme-return">
+                <img src="assets/programa/primera-vuelta.webp" width="335" height="161" loading="lazy" alt="">
+                <p><time datetime="2027-05-15T22:00:00+02:00">22:00</time> <span>Primer autobús de vuelta</span></p>
+              </li>
+              <li class="programme-stop programme-return">
+                <img src="assets/programa/ultima-vuelta.webp" width="377" height="168" loading="lazy" alt="">
+                <p><time datetime="2027-05-16T01:00:00+02:00">01:00</time> <span>Último autobús de vuelta</span></p>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <div class="venue" data-reveal>
+          <img class="venue-image" src="assets/fotos/castillo-de-batres.webp"
+               srcset="assets/fotos/castillo-480.webp 480w, assets/fotos/castillo-760.webp 760w, assets/fotos/castillo-de-batres.webp 960w"
+               sizes="(max-width: 740px) calc(100vw - 2.5rem), (max-width: 1270px) 36vw, 440px"
+               alt="La torre del Castillo de Batres reflejada en el estanque" width="960" height="1257" loading="lazy" decoding="async">
+          <div class="venue-info">
+            <h3>Castillo de Batres</h3>
+            <address>Paseo de la Fuente del Chorro, 1<br>28976 Batres, Madrid</address>
+            <a class="directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=40.2106054%2C-3.9232563" target="_blank" rel="noopener noreferrer">Ruta al castillo en Google Maps</a>
+          </div>
+        </div>
+      </div>
+      <aside class="adult-note" data-reveal aria-labelledby="adultos-titulo">
+        <h3 id="adultos-titulo">Una celebración para adultos</h3>
+        <p>Con mucho cariño, hemos pensado esta celebración solo para adultos. Gracias por acompañarnos y ayudarnos a disfrutar de este día tal como lo hemos imaginado.</p>
+      </aside>
+      <section class="travel" id="como-llegar" aria-labelledby="transporte-titulo" data-reveal>
+        <div class="travel-heading">
+          <h3 id="transporte-titulo">Cómo llegar</h3>
+          <div class="travel-illustration" data-illustration="mapa" aria-hidden="true">
+            <img src="assets/mapa.webp" srcset="assets/mapa-256.webp 256w, assets/mapa.webp 590w"
+                 sizes="(max-width: 560px) 112px, (max-width: 1160px) 20vw, 232px"
+                 width="590" height="533" loading="lazy" decoding="async" alt="">
+            <img class="illustration-layer map-trail" src="assets/mapa-trayecto.webp"
+                 srcset="assets/mapa-trayecto-256.webp 256w, assets/mapa-trayecto.webp 590w"
+                 sizes="(max-width: 560px) 112px, (max-width: 1160px) 20vw, 232px"
+                 width="590" height="533" loading="lazy" alt="">
+          </div>
+        </div>
+        <div class="travel-grid">
+          <div class="travel-card">
+            <h4>Autobús de ida</h4>
+            <p class="travel-detail"><time datetime="2027-05-15T11:45:00+02:00">11:45</time> <span>Desde Atocha</span></p>
+            <p>Punto de recogida por concretar.</p>
+          </div>
+          <div class="travel-card">
+            <h4>Dónde aparcar</h4>
+            <p class="travel-detail">En el castillo</p>
+            <p>El castillo dispone de aparcamiento para los invitados durante la celebración.</p>
+            <a class="directions" href="https://maps.app.goo.gl/H3fHhKMCjthd5j7B8" target="_blank" rel="noopener noreferrer">Cómo llegar al aparcamiento</a>
+          </div>
+          <div class="travel-card">
+            <h4>Autobuses de vuelta</h4>
+            <p class="travel-detail"><time datetime="2027-05-15T22:00:00+02:00">22:00</time> <span>y</span> <time datetime="2027-05-16T01:00:00+02:00">01:00</time></p>
+            <p>Salida desde el castillo. El último autobús sale en la madrugada del domingo 16.</p>
+          </div>
+        </div>
+      </section>
+      <img class="section-divider section-divider--after" src="assets/separador.webp"
+           width="1100" height="101" loading="lazy" decoding="async" alt="">
+    </section>
+
+    <section class="gallery wrap section" id="galeria" aria-labelledby="galeria-titulo">
+      <div class="album-heading" data-reveal>
+        <h2 id="galeria-titulo">Parte de nuestra <em>historia</em></h2>
+      </div>
+      <div class="gallery-grid">
+        <img data-reveal src="assets/fotos/viaje-sm.webp" srcset="assets/fotos/viaje-sm.webp 570w, assets/fotos/viaje.webp 1200w" sizes="(max-width: 740px) 92vw, 38vw"
+             alt="Isabel y Patxi en la muralla, con las montañas al fondo" width="570" height="760" loading="lazy">
+        <img data-reveal src="assets/fotos/jardin-sm.webp" srcset="assets/fotos/jardin-sm.webp 570w, assets/fotos/jardin.webp 1200w" sizes="(max-width: 740px) 45vw, 20vw"
+             alt="Isabel de rosa y Patxi de traje en el jardín" width="570" height="760" loading="lazy">
+        <img data-reveal src="assets/fotos/anillo.webp"
+             alt="Isabel enseña su anillo junto a Patxi" width="1100" height="825" loading="lazy">
+        <img data-reveal src="assets/fotos/playa-sm.webp" srcset="assets/fotos/playa-sm.webp 570w, assets/fotos/playa.webp 1160w" sizes="(max-width: 740px) 45vw, 42vw"
+             alt="Isabel y Patxi abrazados en la playa" width="570" height="760" loading="lazy">
+        <img data-reveal src="assets/fotos/entre-flores-sm.webp" srcset="assets/fotos/entre-flores-sm.webp 570w, assets/fotos/entre-flores.webp 1200w" sizes="(max-width: 740px) 45vw, 20vw"
+             alt="Isabel y Patxi sonríen entre plantas y flores" width="570" height="760" loading="lazy">
+        <img data-reveal src="assets/fotos/kayak-sm.webp" srcset="assets/fotos/kayak-sm.webp 570w, assets/fotos/kayak.webp 1200w" sizes="(max-width: 740px) 45vw, 20vw"
+             alt="Isabel y Patxi en kayak sobre aguas turquesas" width="570" height="760" loading="lazy">
+        <img data-reveal src="assets/fotos/portada-beso-sm.webp" srcset="assets/fotos/portada-beso-sm.webp 570w, assets/fotos/portada-beso.webp 1000w" sizes="(max-width: 740px) 45vw, 20vw"
+             alt="Isabel besa a Patxi entre las flores" width="570" height="760" loading="lazy">
+        <img data-reveal src="assets/fotos/atardecer-sm.webp" srcset="assets/fotos/atardecer-sm.webp 570w, assets/fotos/atardecer.webp 1200w" sizes="(max-width: 740px) 92vw, 20vw"
+             alt="Isabel y Patxi junto al agua al atardecer" width="570" height="760" loading="lazy">
+      </div>
+    </section>
+
+
+    <section class="rsvp section" aria-labelledby="confirmar-titulo">
+      <div class="wrap rsvp-layout" id="confirmar">
+        <div class="rsvp-intro">
+          <p class="eyebrow">Confirmación de asistencia</p>
+          <h2 id="confirmar-titulo">¿Contamos contigo?</h2>
+          <div class="rsvp-illustration" data-reveal data-illustration="sobre" aria-hidden="true">
+            <img src="assets/asistencia.webp" srcset="assets/asistencia-400.webp 400w, assets/asistencia.webp 834w"
+                 sizes="(max-width: 740px) 160px, (max-width: 1000px) 34vw, 414px"
+                 width="834" height="646" loading="lazy" decoding="async" alt="">
+            <img class="illustration-layer envelope-letter" src="assets/asistencia-tarjeta.webp"
+                 width="834" height="646" loading="lazy" alt="">
+          </div>
+          <p class="rsvp-invitation">Nos hace mucha ilusión celebrar este día contigo. Puedes responder por ti y por un acompañante.</p>
+          <p class="rsvp-signature">Isabel &amp; Patxi</p>
+        </div>
+        <div class="rsvp-card" data-reveal>
+          <form id="rsvp-form" method="post" novalidate>
+            <div class="form-heading">
+              <p class="step-count" id="step-count">Paso 1 de 3</p>
+              <div class="step-track" aria-hidden="true"><span></span></div>
+              <h3 id="step-title" tabindex="-1" aria-describedby="step-count">Tu asistencia</h3>
+            </div>
+            <fieldset id="step-attendance" class="form-section">
+              <legend class="sr-only">Datos de asistencia</legend>
+              <div class="field">
+                <label for="nombre">Nombre y apellidos</label>
+                <input id="nombre" name="nombre" autocomplete="name" placeholder="Escribe tu nombre" required minlength="2" maxlength="100" aria-describedby="nombre-error">
+                <small class="input-error" id="nombre-error" hidden></small>
+              </div>
+              <fieldset class="choice-field">
+                <legend>¿Podrás venir?</legend>
+                <div class="choices attendance-choices">
+                  <label><input type="radio" name="asistencia" value="si" required aria-describedby="asistencia-error">Sí, allí estaré</label>
+                  <label><input type="radio" name="asistencia" value="no" required aria-describedby="asistencia-error">No podré ir</label>
+                </div>
+                <small class="input-error" id="asistencia-error" hidden></small>
+              </fieldset>
+              <div class="guest-options" id="guest-options" hidden>
+                <label class="guest-toggle"><input name="con_acompanante" type="checkbox" aria-controls="guest-name">Añadir un acompañante</label>
+                <div class="field" id="guest-name" hidden>
+                  <label for="acompanante">Nombre y apellidos de tu acompañante</label>
+                  <input id="acompanante" name="acompanante" maxlength="100" minlength="2" autocomplete="off" aria-describedby="acompanante-error" disabled>
+                  <small class="input-error" id="acompanante-error" hidden></small>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="form-section" id="step-travel" hidden disabled>
+              <legend class="sr-only">Transporte y menú</legend>
+              <fieldset class="person-travel form-section" data-person="">
+                <legend>Tus preferencias</legend>
+                <fieldset class="choice-field">
+                  <legend>¿Necesitas autobús de ida desde Atocha a las 11:45?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="bus_ida" value="si" required>Sí</label>
+                    <label><input type="radio" name="bus_ida" value="no" required>No</label>
+                  </div>
+                </fieldset>
+                <fieldset class="choice-field">
+                  <legend>¿Necesitas autobús de vuelta?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="necesita_vuelta" value="si" required>Sí</label>
+                    <label><input type="radio" name="necesita_vuelta" value="no" required>No</label>
+                  </div>
+                </fieldset>
+                <fieldset class="choice-field" data-return-time hidden disabled>
+                  <legend>¿A qué hora quieres volver?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="bus_vuelta" value="22:00" required><span>22:00<small>Sábado 15</small></span></label>
+                    <label><input type="radio" name="bus_vuelta" value="01:00" required><span>01:00<small>Domingo 16</small></span></label>
+                  </div>
+                </fieldset>
+                <div class="field">
+                  <label for="alergias">Alergias o intolerancias alimentarias <span>(opcional)</span></label>
+                  <textarea name="alergias" id="alergias" maxlength="500" rows="2"></textarea>
+                </div>
+              </fieldset>
+              <fieldset class="person-travel form-section" data-person="acompanante_">
+                <legend>Tu acompañante</legend>
+                <fieldset class="choice-field">
+                  <legend>¿Necesita autobús de ida desde Atocha a las 11:45?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="acompanante_bus_ida" value="si" required>Sí</label>
+                    <label><input type="radio" name="acompanante_bus_ida" value="no" required>No</label>
+                  </div>
+                </fieldset>
+                <fieldset class="choice-field">
+                  <legend>¿Necesita autobús de vuelta?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="acompanante_necesita_vuelta" value="si" required>Sí</label>
+                    <label><input type="radio" name="acompanante_necesita_vuelta" value="no" required>No</label>
+                  </div>
+                </fieldset>
+                <fieldset class="choice-field" data-return-time hidden disabled>
+                  <legend>¿A qué hora vuelve?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="acompanante_bus_vuelta" value="22:00" required><span>22:00<small>Sábado 15</small></span></label>
+                    <label><input type="radio" name="acompanante_bus_vuelta" value="01:00" required><span>01:00<small>Domingo 16</small></span></label>
+                  </div>
+                </fieldset>
+                <div class="field">
+                  <label for="acompanante_alergias">Alergias o intolerancias alimentarias <span>(opcional)</span></label>
+                  <textarea name="acompanante_alergias" id="acompanante_alergias" maxlength="500" rows="2"></textarea>
+                </div>
+              </fieldset>
+            </fieldset>
+            <div class="field" id="final-fields" hidden>
+              <label for="comentarios">¿Quieres dejarnos un mensaje? <span>(opcional)</span></label>
+              <textarea id="comentarios" name="comentarios" rows="2" maxlength="1000"></textarea>
+            </div>
+            <section id="step-review" aria-label="Resumen de tu respuesta" hidden>
+              <dl class="receipt" id="rsvp-review"></dl>
+              <p class="review-message" id="rsvp-review-message" hidden></p>
+            </section>
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+            <p class="field-help" id="form-contact" hidden>También puedes <a href="#contacto">confirmar por teléfono</a>.</p>
+            <div class="form-actions">
+              <button class="back-button" id="paso-anterior" type="button" hidden>Volver</button>
+              <button class="button submit" type="submit" disabled>Continuar</button>
+            </div>
+            <noscript><p>Para responder, activa JavaScript o <a href="#contacto">llámanos por teléfono</a>.</p></noscript>
+          </form>
+          <div class="rsvp-success" id="rsvp-success" tabindex="-1" hidden>
+            <p class="success-mark" aria-hidden="true">✓</p>
+            <h3>¡Gracias por responder!</h3>
+            <p id="rsvp-success-copy"></p>
+            <dl id="rsvp-receipt" class="receipt" hidden></dl>
+            <p class="field-help">Si necesitas cambiar tu respuesta, <a href="#contacto">contacta con nosotros</a>.</p>
+            <button type="button" class="button button-outline" id="nueva-confirmacion">Enviar otra respuesta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq wrap section" id="preguntas" aria-labelledby="preguntas-titulo">
+      <h2 id="preguntas-titulo">Preguntas <em>frecuentes</em></h2>
+      <div class="faq-questions">
+        <details>
+          <summary class="disclosure">¿A qué hora conviene llegar?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <p>La llegada de invitados está prevista a las 12:30. La ceremonia empieza a las 13:00 en el Castillo de Batres.</p>
+        </details>
+        <details>
+          <summary class="disclosure">¿Dónde puedo aparcar?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <p>El castillo dispone de aparcamiento para los invitados durante la celebración. <a href="https://maps.app.goo.gl/H3fHhKMCjthd5j7B8" target="_blank" rel="noopener noreferrer">Abrir el aparcamiento en Google Maps</a>.</p>
+        </details>
+        <details>
+          <summary class="disclosure">¿Cuándo salen los autobuses?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <p>La ida sale de Atocha a las 11:45. El punto de recogida exacto está por concretar. Las vueltas salen del castillo a las 22:00 del sábado y a la 01:00 del domingo.</p>
+        </details>
+        <details>
+          <summary class="disclosure">¿Pueden venir niños?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <p>Hemos pensado esta celebración solo para adultos. Gracias por ayudarnos a disfrutar de este día tal como lo hemos imaginado.</p>
+        </details>
+        <details>
+          <summary class="disclosure">¿Cómo aviso de una alergia o intolerancia?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <p>En el <a href="#confirmar">formulario de confirmación</a> puedes indicar tus alergias o intolerancias y las de tu acompañante, si viene contigo.</p>
+        </details>
+        <details>
+          <summary class="disclosure">¿Puedo cambiar mi confirmación?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+          <p>Si necesitas cambiar tu respuesta, <a href="#contacto">ponte en contacto con nosotros</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="gift wrap section" id="regalo" aria-labelledby="regalo-titulo">
+      <img class="section-divider section-divider--before" src="assets/separador.webp"
+           width="1100" height="101" loading="lazy" decoding="async" alt="">
+      <div class="gift-art">
+        <div class="gift-illustration" data-reveal data-illustration="lazo" aria-hidden="true">
+          <img src="assets/regalo-sin-lazo.webp" width="640" height="596" loading="lazy" decoding="async" alt="">
+          <img class="illustration-layer gift-bow" src="assets/regalo-lazo.webp" width="640" height="596" loading="lazy" alt="">
+        </div>
+        <img class="gift-monogram" src="assets/monograma-sello.webp" width="320" height="189" loading="lazy" alt="">
+      </div>
+      <div class="gift-copy" data-reveal>
+        <h2 id="regalo-titulo">El mejor regalo <em>es veros</em></h2>
+        <p class="gift-message">Vuestra presencia es nuestro mejor regalo. Pero si además os apetece tener un detalle con nosotros y contribuir a esta nueva etapa que comenzamos juntos, os dejamos aquí nuestro número de cuenta. Gracias de corazón por acompañarnos en un día tan especial.</p>
+        <div class="iban">
+          <p class="iban-label">IBAN</p>
+          <div class="iban-actions">
+            <span class="iban-number" data-iban-number>ES44 0081 2717 3900 0338 0844</span>
+            <button type="button" class="iban-copy" data-iban-copy hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <path class="copy-symbol" d="M8 16H5V4h11v3m-7 2h10v11H9z"/>
+                <path class="copied-symbol" d="m5 12 4 4 10-10"/>
+              </svg>
+              <span>Copiar IBAN</span>
+            </button>
+          </div>
+          <span class="iban-feedback sr-only" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contacto">
+    <div class="wrap footer-inner">
+      <div>
+        <h2>Contacto</h2>
+      </div>
+      <img class="contact-illustration" data-illustration="telefono" src="assets/contacto.webp"
+           width="440" height="450" loading="lazy" decoding="async" alt="">
+      <address class="contacts">
+        <div><strong>Isabel</strong><a href="tel:+34647918489">647 918 489</a></div>
+        <div><strong>Patxi</strong><a href="tel:+34620044031">620 044 031</a></div>
+      </address>
+      <div class="footer-ending">
+        <a class="monogram" href="#inicio" aria-label="I&amp;P, volver al inicio">
+          <img src="assets/monograma-sello.webp" width="320" height="189" loading="lazy" alt="">
+        </a>
+        <p class="footer-date"><time datetime="2027-05-15">15 de mayo de 2027</time></p>
+        <p class="footer-farewell">¡Qué ganas de celebrarlo con vosotros!</p>
+        <p class="footer-names">Isabel Vegas Villalmanzo &amp; Patxi Apoita Sanz</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
