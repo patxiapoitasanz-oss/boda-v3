@@ -344,14 +344,37 @@ function point(e){
   const current=art.pointer(e.clientX);
   goal=s.reverse>s.t?480-current:current
 }
-$('field').addEventListener('pointerdown',e=>{
+const field=$('field');
+let pauseTap=null;
+field.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||!['run','count'].includes(mode))return;
-  pointerId=e.pointerId;$('field').setPointerCapture(e.pointerId);
+  pauseTap=null;
+  if(e.pointerType!=='mouse'&&e.cancelable)e.preventDefault();
+  pointerId=e.pointerId;
+  if(!field.hasPointerCapture(e.pointerId))field.setPointerCapture(e.pointerId);
   point(e)
 });
-$('field').addEventListener('pointermove',point);
-$('field').addEventListener('lostpointercapture',()=>{pointerId=null});
-$('field').addEventListener('contextmenu',e=>e.preventDefault());
+field.addEventListener('pointermove',point);
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  field.addEventListener(type,e=>{if(pointerId===e.pointerId)pointerId=null})
+}
+field.addEventListener('contextmenu',e=>e.preventDefault());
+// A drag may finish over a control. Only a deliberate tap can activate pause.
+const pauseButton=$('pause');
+pauseButton.addEventListener('pointerdown',e=>{
+  pauseTap=e.isPrimary&&pointerId===null?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+});
+function checkPauseTap(e){
+  if(pauseTap?.id===e.pointerId&&Math.hypot(e.clientX-pauseTap.x,e.clientY-pauseTap.y)>10)pauseTap=null
+}
+pauseButton.addEventListener('pointermove',checkPauseTap);
+pauseButton.addEventListener('pointerup',checkPauseTap);
+pauseButton.addEventListener('pointercancel',()=>{pauseTap=null});
+pauseButton.addEventListener('click',e=>{
+  const manual=e.detail===0||pauseTap!==null;
+  pauseTap=null;
+  if(manual)pause()
+});
 async function fullscreen(){
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
@@ -377,15 +400,18 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{if(!test)pause();keys.clear()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();sound.stop()}});
+// Mobile browsers can blur the window without hiding the game during a gesture.
+window.addEventListener('blur',()=>keys.clear());
+function background(){pause();sound.stop()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)background()});
+window.addEventListener('pagehide',background);
 window.addEventListener('resize',()=>{art.size();art.paint(s,ending)});
 window.addEventListener('hashchange',route);
 $('boda').href=RAMO_CONFIG.invitation;
 $('intro').onsubmit=e=>{e.preventDefault();begin()};
 $('alias').value=board.get('alias')||'';
 $('alias').oninput=()=>$('alias').setCustomValidity('');
-$('leaders').onclick=()=>ranking();$('close').onclick=close;$('pause').onclick=pause;
+$('leaders').onclick=()=>ranking();$('close').onclick=close;
 $('full').onclick=fullscreen;$('help').onclick=help;$('sound').onclick=sound.toggle;
 $('skip').onclick=results;
 $('overlay').onclick=e=>{if(e.target===$('overlay')&&dialog!=='projection')close()};

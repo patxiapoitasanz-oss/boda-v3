@@ -14,6 +14,10 @@ svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2.7;stroke-l
 #stage{height:100vh;height:100dvh;isolation:isolate;user-select:none}
 #garden{z-index:-3;background:url(../assets/bg.webp) center center/100% 100% no-repeat}
 #field{width:100%;height:100%;touch-action:none;z-index:-1}
+body:is([data-mode=count],[data-mode=run]) #stage,
+body:is([data-mode=count],[data-mode=run]) #stage *{
+ touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
 body:not([data-mode="home"]) #home,body:not([data-mode="home"]) :is(#help,#boda),body:not([data-mode="run"]):not([data-mode="count"]) #pause,body:not([data-mode="projection"]) #full{display:none}
 nav,.tools,.small,.name,.btn,#actions,.mini,.line,.row{display:flex;align-items:center;justify-content:center}
 nav{position:absolute;z-index:3;top:max(env(safe-area-inset-top),clamp(15px,3.8vh,38px));left:max(env(safe-area-inset-left),3vw);right:max(env(safe-area-inset-right),3vw);justify-content:space-between;pointer-events:none}
