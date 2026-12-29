@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#38c9ef">
+  <meta name="robots" content="noindex,nofollow">
+  <title>¡A por el ramo! · Isabel y Patxi</title>
+  <link rel="icon" href="assets/flor.svg">
+  <link rel="preload" href="assets/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/bg.webp" as="image">
+  <link rel="stylesheet" href="src/style.css">
+  <script defer src="config.js"></script>
+  <script defer src="src/rules.js"></script>
+  <script defer src="src/board.js"></script>
+  <script defer src="src/draw.js"></script>
+  <script defer src="src/game.js"></script>
+</head>
+<body data-mode="home">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="loud" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-5v16l-5-5H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-5v16l-5-5H3z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21q0-7 8-7t8 7z"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3v18l15-9Z"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
+</svg>
+<main id="stage">
+  <div id="garden"></div>
+  <canvas id="field" width="510" height="800" aria-label="Mueve al jugador para atrapar los ramos. Pulsa Esc para pausar."></canvas>
+  <section id="home" aria-label="Inicio">
+    <h1><img src="assets/title.webp" alt="¡A por el ramo!" fetchpriority="high"></h1>
+    <div class="actors" aria-hidden="true">
+      <img class="bride" src="assets/bride.webp" alt="">
+      <img class="runner" src="assets/player.webp" alt="">
+      <div class="toss"><span class="sprite s0"></span></div>
+      <svg class="trail" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M20 270 Q230 0 550 52 T981 259"/></svg>
+    </div>
+    <form id="intro">
+      <label class="name"><svg><use href="#person"/></svg><input id="alias" maxlength="18" placeholder="Tu nombre o apodo" autocomplete="nickname" aria-label="Tu nombre o apodo" required pattern=".*\S.*"></label>
+      <button class="btn main" id="start" type="submit"><svg><use href="#play"/></svg>Jugar</button>
+      <button type="button" class="btn rank" id="leaders"><span class="sprite s8"></span>Clasificación</button>
+      <output id="message" aria-live="polite"></output>
+    </form>
+  </section>
+  <nav aria-label="Opciones">
+    <a class="small back" id="boda" href="https://patxiapoitasanz-oss.github.io/boda-v3/v4/"><svg><use href="#back"/></svg>La boda</a>
+    <div class="tools">
+      <button class="small" id="sound" aria-label="Silenciar sonido"><svg><use href="#loud"/></svg></button>
+      <button class="small" id="help" aria-label="Cómo jugar">?</button>
+      <button class="small" id="pause" aria-label="Pausa"><svg><use href="#stop"/></svg></button>
+      <button class="small" id="full" aria-label="Pantalla completa"><svg><use href="#expand"/></svg></button>
+    </div>
+  </nav>
+  <div id="count" hidden><div id="number"></div><div class="tutorial"></div></div>
+  <button id="skip" class="small" hidden>Ver resultados <span>›</span></button>
+  <div class="veil" id="overlay" hidden>
+    <section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading" tabindex="-1">
+      <button id="close" class="small" aria-label="Cerrar"><svg><use href="#cross"/></svg></button>
+      <h2 id="heading"></h2>
+      <div id="content"></div>
+      <div id="actions"></div>
+    </section>
+  </div>
+  <div id="notice" hidden role="status"></div>
+</main>
+</body></html>
