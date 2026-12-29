@@ -8,11 +8,17 @@ globalThis.RamoArt=(()=>{
   const ready=Promise.all(['icons','actores','lawn','vestido'].map(async name=>{
     const i=new Image();i.src='assets/'+name+'.webp';await i.decode();images[name]=i
   }));
-  let w,h,scale,sx,sy,dpr;
+  const controls=document.querySelector('.tools'),garden=document.getElementById('garden');
+  let w,h,scale,sx,sy,dpr,layout,sky;
   function size(){
     w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(devicePixelRatio||1,2);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    sx=Math.min(w/480,h/510);sy=h/800;scale=Math.min(w/443,sy);
+    layout=hudLayout();
+    // El vuelo y el tocado dejan libre el primer 17 % del escenario. Si falta
+    // sitio, prolongamos el cielo sin alterar los tiempos ni el control horizontal.
+    sky=clamp(Math.ceil((layout.bottom-.17*h)/.83),0,h*.35);
+    garden.style.setProperty('--sky',sky+'px');
+    sx=Math.min(w/480,h/510);sy=(h-sky)/800;scale=Math.min(w/443,sy);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin='round';ctx.lineCap='round';
     ctx.imageSmoothingQuality='high';
   }
@@ -188,38 +194,78 @@ globalThis.RamoArt=(()=>{
       if(on)oval(-8,-6,3,2,white)
     })
   }
+  function caption(s,ending){
+    if(ending)return ending<1200?'Mmm… a ver…':ending<3200?'A ver…':ending<3900?'Es… estoy bien':'Estoy bien, estoy bien';
+    return s?.quoteUntil>s?.t?s.quote:null
+  }
+  function hudLayout(){
+    const buttons=controls.getBoundingClientRect();
+    const left=w<590?13:Math.max(20,w*.035),top=Math.max(12,buttons.top);
+    // Siempre una sola fila de corazones y puntos, incluso en teléfonos de 320 px.
+    const u=Math.min(clamp(Math.min(h/760,w/430),.75,1.22),(buttons.left-left-9)/277);
+    const afterScore=left+277*u+12,beforeButtons=buttons.left-12;
+    const inline=beforeButtons-afterScore>=(h<480?164:210);
+    const rowHeight=Math.max(45*u,buttons.height);
+    const font=clamp(Math.min(w/21,h/40),16,26);
+    const below=top+rowHeight+9;
+    const bottom=inline?top+rowHeight:below+font*2+32*u+8;
+    return {left,top,u,afterScore,beforeButtons,inline,rowHeight,font,below,bottom}
+  }
   function hud(s,ending){
-    const u=clamp(Math.min(h/760,w/430),.75,1.22);
-    const isNarrow=w<590;
-    const top=Math.max(12,document.querySelector('nav').offsetTop);
-    local(isNarrow?13:Math.max(20,w*.035),top+1,u,0,()=>{
+    const {left,top,u,afterScore,beforeButtons,inline,rowHeight,font,below}=layout;
+    local(left,top+1,u,0,()=>{
       rect(0,0,130,45,24,white);
       for(let j=0;j<3;j++)heart(26+j*39,24,33,s.lives>j);
-      const width=136;
-      const wrap=isNarrow&&w-122<277*u;
-      const y=wrap?55:0,x=wrap?0:141;
-      rect(x,y,width,45,24,white);
-      star(x+22,y+22,13);
-      label(s.score.toLocaleString('es-ES',{useGrouping:'always'}),x+width-14,y+24,26,ink,null,0,'right',85);
-      let line=y+57;
-      if(ending)return;
-      if(s.combo>1){label('Racha '+s.combo+'  ×'+multiplier(s.combo),2,line+12,23,'#ffdf31',ink,4,'left');line+=34}
-      for(const [effect,k,name] of [['shield',7,'Inmune'],['double',3,'Doble'],['reverse',4,'Al revés'],['stun',5,'Tropiezo']]){
-        if(s[effect]<=s.t)continue;
-        icon(k,14,line+12,32);
-        label(name+' '+Math.ceil((s[effect]-s.t)/1000)+' s',34,line+12,20,white,ink,4,'left');line+=34
-      }
-    })
+      rect(141,0,136,45,24,white);
+      star(163,22,13);
+      label(s.score.toLocaleString('es-ES',{useGrouping:'always'}),263,24,26,ink,null,0,'right',85)
+    });
+    const msg=caption(s,ending);
+    if(msg){
+      const start=inline?afterScore:12,end=inline?beforeButtons:w-12;
+      const y=inline?top+rowHeight/2:below+font;
+      const portrait=ending||s.stun>s.t?1:s.reverse>s.t?2:0;
+      bubble(msg,portrait,start,end,y,font)
+    }
+    if(ending)return;
+    const active=[['shield',7,'Inmune'],['double',3,'Doble'],['reverse',4,'Al revés'],['stun',5,'Tropiezo']].filter(([key])=>s[key]>s.t);
+    const combo=s.combo>1?'Racha '+s.combo+'  ×'+multiplier(s.combo):'';
+    if(!combo&&!active.length)return;
+    // En vertical los avisos comparten fila para dejar libre el vuelo de los ramos.
+    const compact=!inline&&combo&&active.length>2;
+    const slot=key=>compact&&key!=='reverse'?72:140;
+    const needed=active.reduce((width,[key])=>width+slot(key),combo?131:0);
+    const z=inline?u:Math.min(u,(w-left*2)/needed);
+    let x=left,y=inline?top+69*u:below+font*2+16*z+5;
+    if(combo){
+      label(combo,x,y,23*z,'#ffdf31',ink,4*z,'left',120*z);
+      if(inline)y+=34*z;else x+=131*z
+    }
+    for(const [key,k,name] of active){
+      icon(k,x+14*z,y,32*z);
+      const timer=Math.ceil((s[key]-s.t)/1000)+' s';
+      label(slot(key)===72?timer:name+' '+timer,x+34*z,y,20*z,white,ink,4*z,'left',(slot(key)-42)*z);
+      if(inline)y+=34*z;else x+=slot(key)*z
+    }
   }
-  function bubble(msg,y){
-    if(!msg)return;
-    const unit=clamp(scale,.7,1.45);
-    ctx.font=21*unit+'px Lilita';
-    const width=Math.min(w-20,ctx.measureText(msg).width+44*unit);
-    local(w/2,y,1,0,()=>{
-      rect(-width/2,-21*unit,width,42*unit,17*unit,white,ink,2.5*unit);
-      path('M-8 '+(-20*unit)+' L2 '+(-31*unit)+' L10 '+(-20*unit),white,ink,2.5*unit);
-      label(msg,0,unit,21*unit,ink,null,0,'center',width-18)
+  function bubble(msg,portrait,start,end,y,font){
+    // La miniatura indica que habla el jugador, aunque el bocadillo esté sobre Isabel.
+    ctx.font=font+'px Lilita, sans-serif';
+    const measure=text=>ctx.measureText(text).width;
+    const available=end-start-3.1*font;
+    let lines=[msg];
+    if(measure(msg)>available*1.1){
+      const split=msg.lastIndexOf(' ',Math.ceil(msg.length*.6));
+      if(split>0)lines=[msg.slice(0,split),msg.slice(split+1)]
+    }
+    const textWidth=Math.min(available,Math.ceil(Math.max(...lines.map(measure))));
+    const width=textWidth+3.1*font,half=font*(lines.length===1?1:1.32);
+    const x=clamp((w-width)/2,start,end-width);
+    local(x,y,1,0,()=>{
+      rect(font*.55,-half,width-font*.55,half*2,half,white,ink,font*.14);
+      oval(font,0,font,font,'#ffda45',ink,font*.14);
+      face(portrait,font,.82*font,1.27*font,1.68*font,-.08);
+      lines.forEach((text,i)=>label(text,2.4*font+textWidth/2,(i-(lines.length-1)/2)*font*1.06+1,font,ink,null,0,'center',textWidth))
     })
   }
   function effects(s){
@@ -242,7 +288,7 @@ globalThis.RamoArt=(()=>{
   }
   function sun(ending){
     const f=clamp(ending/1200,0,1);
-    ctx.fillStyle='rgba(255,176,33,'+f*.23+')';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='rgba(255,176,33,'+f*.23+')';ctx.fillRect(0,-sky,w,h);
     local(w*.75,sy*169,scale*f,Math.sin(ending*.003)*.12,()=>{
       for(let i=0;i<12;i++){
         ctx.rotate(Math.PI/6);path('M-9 -70L0 -99L10 -70Z','#ffe23d','#f17d19',3)
@@ -259,6 +305,7 @@ globalThis.RamoArt=(()=>{
   function paint(s,ending=0){
     ctx.clearRect(0,0,w,h);
     if(!s||!images.lawn)return;
+    ctx.save();ctx.translate(0,sky);
     if(ending>0)sun(ending);
     bride(s);
     if(ending>0){
@@ -277,9 +324,7 @@ globalThis.RamoArt=(()=>{
       }
       flying(s);effects(s)
     }
-    actor(s,ending);hud(s,ending);
-    if(ending)bubble(ending<1200?'Mmm… a ver…':ending<3200?'A ver…':ending<3900?'Es… estoy bien':'Estoy bien, estoy bien',Math.min(h-32,h*.94));
-    else if(s.quoteUntil>s.t)bubble(s.quote,Math.min(h-32,h*.95));
+    actor(s,ending);ctx.restore();hud(s,ending);
   }
-  return {ready,size,paint,pointer,px}
+  return {ready,size,paint,pointer,px,caption}
 })();

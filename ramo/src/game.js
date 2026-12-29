@@ -261,7 +261,7 @@ function pause(){
   action('Continuar',resume);action('Abandonar partida',home,'link')
 }
 function resume(){
-  closePanel();setMode(phaseBefore);sound.unlock();sound.start()
+  closePanel();setMode(phaseBefore);art.size();art.paint(s);sound.unlock();sound.start()
 }
 function close(){
   if(dialog==='paused')resume();
@@ -424,7 +424,7 @@ window.render_game_to_text=()=>JSON.stringify({
   mode,dialog,axes:'480 x 800, origen arriba izquierda, x derecha, y abajo, tiempos en ms',
   countdown:count,ending,t:s?.t,x:s?.x,score:s?.score,lives:s?.lives,combo:s?.combo,
   visible:s?.objects.filter(e=>e.launch<=s.t).map(e=>({item:RamoRules.labels[e.kind],target:e.x,remaining:e.due-s.t})),
-  reverse:s?.reverse,shield:s?.shield,double:s?.double,stun:s?.stun,quote:s?.quoteUntil>s?.t?s?.quote:null
+  reverse:s?.reverse,shield:s?.shield,double:s?.double,stun:s?.stun,quote:art.caption(s,ending)
 });
 if(test){
   if(launchParams.get('prueba'))$('alias').value=launchParams.get('prueba');

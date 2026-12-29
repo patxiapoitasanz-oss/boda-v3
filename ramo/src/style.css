@@ -155,7 +155,10 @@ body[data-mode=projection] #sound{display:none}
 .toss{right:18%;top:23%;width:min(9vw,15dvh)}
 .trail{top:25%;left:29%;width:48%;height:19%;transform:none}
 .toss:before,.toss:after{display:none}
-body:is([data-mode=count],[data-mode=run],[data-mode=paused],[data-mode=over],[data-mode=results]) #garden{background-image:url(../assets/lawn.webp);background-size:max(100vw,158dvh) 100%;background-position:center}
+body:is([data-mode=count],[data-mode=run],[data-mode=paused],[data-mode=over],[data-mode=results]) #garden{
+ background-color:#01bcf3;background-image:url(../assets/lawn.webp);
+ background-size:max(100vw,158dvh) calc(100% - var(--sky,0px));background-position:center bottom
+}
 body:is([data-mode=count],[data-mode=run]) nav{top:max(env(safe-area-inset-top),12px);right:max(env(safe-area-inset-right),12px)}
 @media(max-aspect-ratio:6/5){
  #home h1{width:min(66vw,47dvh);top:max(8%,62px)}
@@ -197,12 +200,9 @@ body[data-mode=results] #rows .note{margin:6px 0}
  body[data-mode=results] .note{font-size:13px}
  body[data-mode=results] #actions .btn{height:49px}
 }
-@media(max-width:600px){#skip{font-size:14px;height:34px;top:max(env(safe-area-inset-top),12px);right:62px}body[data-mode=over] #sound{display:none}body[data-mode=over] #skip{right:12px}}
-
-@media(max-width:600px){
- body[data-mode=over] #skip{font-size:0;width:39px;height:39px;padding:0;gap:0}
+@media(max-width:800px){
+ body[data-mode=over] #skip{top:max(env(safe-area-inset-top),12px);right:12px;font-size:0;width:39px;height:39px;padding:0;gap:0}
  body[data-mode=over] #skip span{font-size:0}
  body[data-mode=over] #skip span:after{content:'»';font:30px/1 Lilita}
- body[data-mode=over] #sound{display:flex}
  body[data-mode=over] nav{right:60px}
 }
