@@ -5,7 +5,7 @@ globalThis.RamoArt=(()=>{
   const {clamp,EDGE,multiplier}=RamoRules;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images={};
-  const ready=Promise.all(['icons','actores','lawn','bride','player'].map(async name=>{
+  const ready=Promise.all(['icons','actores','lawn','vestido'].map(async name=>{
     const i=new Image();i.src='assets/'+name+'.webp';await i.decode();images[name]=i
   }));
   let w,h,scale,sx,sy,dpr;
@@ -106,23 +106,35 @@ globalThis.RamoArt=(()=>{
   function bride(s){
     const t=s.t, lift=Math.max(0,1-Math.abs(t-s.toss)/320),d=s.throwSide||1;
     const base=318*sy;
-    oval(w/2,base+3*scale,61*scale,10*scale,'#59382440');
-    local(w/2,base-lift*10*scale,scale*.86,lift*.08*d,()=>{
-      path('M-24 -149 Q-52 -153 -49 -94 Q-69 -52 -78 -40 Q-75 -25 -60 -31 Q-56 -17 -41 -23L35 -51Q63 -65 41 -119L23 -156Z','#f5fbffdd','#212042',3);
-      path('M-18 -70 Q-31 -26 -70 -9 Q-57 2 -45 -3 Q-34 7 -20 1Q0 11 20 1Q32 6 46 -3Q59 2 70 -9Q32 -30 16 -70Z','#fffdf9');
-      path('M-56 -9Q-25 -30 -13 -57L-26 -6L-16 -23L-18 -3Q1 4 15 -4L13 -41L26 -7L25 -27L42 -7L33 -27L57 -8Q37 -9 33 -4Q20 -5 16 -1Q0 5 -17 -2Q-30 3 -45 -6Z','#c5cff8',null);
+    oval(w/2,base+3*scale,70*scale,11*scale,'#59382440');
+    local(w/2,base-lift*9*scale,scale*.86,lift*.055*d,()=>{
+      // Velo al viento, por detrás de los brazos. El corpiño tapa la unión de las mangas.
+      local(-24,-178,1,reduced?0:.045*Math.sin(t*.004)-.09*lift,()=>{
+        path('M7 0C-34 2 -23 73 -83 98Q-86 115 -63 113Q-60 133 -37 125Q-24 146 6 129L53 120Q97 125 82 96C62 57 70 14 43 2Z','#f4faffec','#29365e',2.4);
+        path('M0 9Q-14 77 -75 102Q-57 105 -46 96L-55 114Q-29 113 -20 83L-25 113Q-4 86 0 9Z','#bac9f57a',null);
+        path('M-80 100Q-77 112 -59 107Q-56 126 -35 118Q-23 134 0 122',null,'#fff',3.3);
+      });
       for(const side of [-1,1]){
-        const endX=side*(43+lift*6)+lift*13*d;
-        arm(side*16,-99,side*33,-88-lift*24,endX,-106-lift*34);
-        oval(side*21,-100,10,12,white,ink,2)
+        const endX=side*(55+lift*9)+lift*10*d;
+        arm(side*22,-105,side*46,-92-lift*33,endX,-121-lift*37)
       }
-      path('M-21 -102Q-14 -113 0 -100Q13 -114 21 -102L15 -64L-15 -64Z',white);
-      path('M-17 -69Q0 -64 17 -69L17 -62Q0 -57 -17 -62Z','#ff8eb9',ink,2);
-      face(4,0,-85,74,103,.025*Math.sin(t*.005)-lift*.075*d);
-      for(let j=-2;j<=2;j++){
-        oval(-26+j*6,-176-j*4,7,6,j%2?'#ff8eaf':white,ink,1.7);
-        oval(-26+j*6,-176-j*4,2.5,2.5,'#ffb501')
-      }
+      path('M-9 -139Q-7 -121 -17 -115L-12 -103L0 -100L12 -103L17 -115Q7 -121 9 -139Z','#ffba89',ink,1.8);
+      face(4,0,-82,77,105,.022*Math.sin(t*.005)-lift*.065*d);
+      ctx.drawImage(images.vestido,-82,-116,164,122);
+      // Tocado de flores a juego con el lazo de la cintura.
+      local(-25,-173,1,-.72,()=>{
+        path('M-14 0Q-25 -9 -24 0Q-22 8 -14 5L13 5Q24 6 24 -3Q17 -7 12 -2Z','#81b962',ink,1.8);
+        for(const j of [-1,1,0]){
+          local(12*j,j?1:-2,j?.77:1,0,()=>{
+            for(let i=0;i<5;i++){
+              ctx.rotate(2*Math.PI/5);
+              oval(0,5,4.6,5.1,j?'#fff5ed':'#ffb3c2','#944b63',.95)
+            }
+            oval(0,0,4.6,4.6,j?'#ffc565':'#f27797','#a7555b',.9);
+            oval(-1,-1,1.6,1.6,white)
+          })
+        }
+      });
     })
   }
   function groom(x,y,k,lift,t,walking=false){

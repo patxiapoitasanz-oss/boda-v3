@@ -13,7 +13,8 @@ let saved,showId=0,dialog='',previousFocus,adminKey,forced=false;
 const keys=new Set();
 let pointerId,goal=null,previousDir=0,changed=-5000,announce=0;
 const sound=(()=>{
-  let ac,muted=board.get('mute')==='yes',playing;
+  // El silencio se conserva entre partidas, pero no al volver a abrir el enlace.
+  let ac,muted=false,playing;
   const clips={};
   let voiceClips=[];
   function reflect(){
@@ -23,9 +24,11 @@ const sound=(()=>{
   }
   reflect();
   function unlock(){
+    if(muted)return;
     try{
       if(!ac){
-        ac=new AudioContext();
+        const Context=window.AudioContext||window.webkitAudioContext;
+        ac=new Context();
         for(const [k,url] of [['music','batres'],['voice','estoy-bien']]){
           fetch('assets/'+url+'.mp3').then(r=>r.arrayBuffer()).then(buf=>ac.decodeAudioData(buf)).then(track=>{
             clips[k]=track;if(k==='music'&&['run','count'].includes(mode))start()
@@ -79,7 +82,7 @@ const sound=(()=>{
     gain.connect(ac.destination);gen.start(t);gen.stop(t+dur)
   }
   function toggle(){
-    muted=!muted;board.put('mute',muted?'yes':'no');reflect();
+    muted=!muted;reflect();
     if(muted)stop();else{unlock();if(['count','run'].includes(mode))start();fx('tick')}
   }
   return {unlock,start,stop,lose,fx,toggle}
@@ -410,6 +413,8 @@ window.addEventListener('hashchange',route);
 $('boda').href=RAMO_CONFIG.invitation;
 $('intro').onsubmit=e=>{e.preventDefault();begin()};
 $('alias').value=board.get('alias')||'';
+$('alias').addEventListener('click',sound.unlock);
+$('alias').addEventListener('keydown',sound.unlock);
 $('alias').oninput=()=>$('alias').setCustomValidity('');
 $('leaders').onclick=()=>ranking();$('close').onclick=close;
 $('full').onclick=fullscreen;$('help').onclick=help;$('sound').onclick=sound.toggle;
