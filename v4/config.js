@@ -1,4 +1,4 @@
 window.BODA_CONFIG = {
   receptor: "https://envios-batres-2027.generousspice512.chatgpt.site",
-  publica: ""
+  publica: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzf8unyIWnkiUw3KTJTvrN2bMhQFzrtQeiSFVJZ/V2NLUgcmRFSq4IpO0tVPrQMwwu7kJ/oXcd8cMv41bBCRMIBFgXYJeodUjOF3qeiFRJBKOn/6WqAB34zt5e7URq9IkQKIhv9T7+cVR2nVxXMTLy+7a9AsMCw/ygz2byyYhDyB/qnWwkNLszeNvWdPWpW/iLpVJXsdrNJKYAJf+WyUrA0tob1EScUH8ImL2VdaBSDUtq4iNktB656XkLP/01PWzAvndILuHbwyhKphkkHUppKE+tuhG95MDRgaYoYMuoquwBl4RbY7DZ3lMm6e82VqVHdY1CMmrso/V8hQHXrxY8QIDAQAB"
 };
