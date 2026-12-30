@@ -1,0 +1,25 @@
+# Archivos locales que no forman parte de GitHub Pages
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.sqlite*
+*.db
+*.log
+*.bundle
+*.lnk
+*.url
+.openai/
+.datos/
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+/servicios/
+/herramientas/
+/minijuego-ramo/
+/confirmaciones/
+/buzon-cifrado/
+/output/
+/dist/
