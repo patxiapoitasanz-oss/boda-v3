@@ -93,6 +93,16 @@ if (updateCountdown()) {
 }
 
 const form = document.querySelector("#rsvp-form");
+const phoneConfirmation = document.getElementById("confirmacion-telefono");
+const patxiPhone = document.querySelector('#contacto-patxi a[href^="tel:"]');
+if (patxiPhone) {
+  for (const link of document.querySelectorAll('a[href="#contacto-patxi"]')) link.href = patxiPhone.href;
+}
+if (phoneConfirmation && !new URLSearchParams(location.search).has("ensayo") &&
+    (!window.BODA_CONFIG?.publica || !window.BODA_CONFIG?.receptor || !window.crypto?.subtle)) {
+  form.hidden = true;
+  phoneConfirmation.hidden = false;
+}
 const fields = form.elements;
 const attendanceStep = document.querySelector("#step-attendance");
 const travelStep = document.querySelector("#step-travel");
@@ -108,6 +118,36 @@ const success = document.querySelector("#rsvp-success");
 let step = 1;
 let sending = false;
 let submission;
+
+// Comprueba la disponibilidad al acercarse al formulario. No envía datos de invitados.
+const serviceNotice = document.getElementById("servicio-confirmaciones");
+async function checkFormService() {
+  const {receptor, publica} = window.BODA_CONFIG ?? {};
+  if (!serviceNotice || !success.hidden || new URLSearchParams(location.search).has("ensayo")) return;
+  if (!receptor || !publica) {
+    serviceNotice.hidden = false;
+    return;
+  }
+  try {
+    const status = await fetch(new URL("/estado", receptor), {
+      credentials: "omit", cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
+    serviceNotice.hidden = !success.hidden || (status.ok && (await status.json()).ok === true);
+  } catch {
+    serviceNotice.hidden = !success.hidden;
+  }
+}
+if (serviceNotice && "IntersectionObserver" in window) {
+  const serviceObserver = new IntersectionObserver(entries => {
+    if (entries.some(item => item.isIntersecting)) {
+      serviceObserver.disconnect();
+      checkFormService();
+    }
+  }, {rootMargin: "240px"});
+  serviceObserver.observe(form);
+  window.addEventListener("online",checkFormService);
+}
 
 function renderRsvp() {
   const attending = fields.asistencia.value === "si";
@@ -272,6 +312,17 @@ function showReceipt(response) {
   success.focus();
 }
 
+async function cifrarRespuesta(respuesta,publica){
+  const texto=new TextEncoder();
+  const base64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  const rsa=await crypto.subtle.importKey("spki",Uint8Array.from(atob(publica),c=>c.charCodeAt(0)),{name:"RSA-OAEP",hash:"SHA-256"},false,["encrypt"]);
+  const clave=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const body=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:texto.encode(respuesta.id)},clave,texto.encode(JSON.stringify(respuesta)));
+  const key=await crypto.subtle.encrypt({name:"RSA-OAEP"},rsa,await crypto.subtle.exportKey("raw",clave));
+  return {id:respuesta.id,iv:base64(iv),key:base64(key),body:base64(body)};
+}
+
 function responseId() {
   if (crypto.randomUUID) return crypto.randomUUID();
   // Mobile previews on a local HTTP address still have getRandomValues.
@@ -302,8 +353,8 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  const { supabaseUrl, supabaseKey } = window.BODA_CONFIG ?? {};
-  if (!supabaseUrl || !supabaseKey) {
+  const { receptor, publica } = window.BODA_CONFIG ?? {};
+  if (!receptor || !publica) {
     showSendError("Ahora mismo no se puede enviar la respuesta.");
     return;
   }
@@ -315,15 +366,17 @@ form.addEventListener("submit", async (event) => {
   form.setAttribute("aria-busy", "true");
   try {
     if (submission?.snapshot !== snapshot) submission = { snapshot, id: responseId() };
-    const headers = { "Content-Type": "application/json", apikey: supabaseKey };
-    if (supabaseKey.startsWith("eyJ")) headers.Authorization = "Bearer " + supabaseKey;
-    const result = await fetch(new URL("/rest/v1/rpc/enviar_confirmacion_v2", supabaseUrl), {
+    const sobre = await cifrarRespuesta({ ...respuesta, id: submission.id }, publica);
+    const result = await fetch(new URL("/confirmar", receptor), {
       method: "POST",
-      headers,
-      body: JSON.stringify({ respuesta: { ...respuesta, id: submission.id } }),
-      signal: AbortSignal.timeout(12000),
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      credentials: "omit",
+      body: JSON.stringify(sobre),
+      signal: AbortSignal.timeout(18000),
     });
-    if (!result.ok) throw new Error("Error de Supabase " + result.status);
+    const ack = await result.json();
+    if (!result.ok || ack.ok !== true || ack.id !== submission.id || ack.ensayo) throw new Error("No guardado");
+    if (serviceNotice) serviceNotice.hidden = true;
     showReceipt(respuesta);
     submission = undefined;
   } catch {

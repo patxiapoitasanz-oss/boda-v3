@@ -4,12 +4,13 @@ PRODID:-//Isabel y Patxi//Boda//ES
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:boda-20270515-isabel-patxi@castillo-batres.local
-DTSTAMP:20261120T000000Z
-DTSTART:20270515T110000Z
+DTSTAMP:20261228T104501Z
+SEQUENCE:1
+DTSTART:20270515T104500Z
 DTEND:20270515T230000Z
 SUMMARY:Boda de Isabel y Patxi
 LOCATION:Castillo de Batres\, Paseo de la Fuente del Chorro 1\, Batres
-DESCRIPTION:Ceremonia a las 13:00. Autobús de ida desde Atocha a las 11:45
+DESCRIPTION:Ceremonia a las 12:45. Autobús de ida desde Atocha a las 11:45
  . Autobuses de vuelta a las 22:00 y a la 01:00 del domingo.
 END:VEVENT
 END:VCALENDAR

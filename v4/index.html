@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="es" data-theme="03" data-portada="isa"><head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Isabel &amp; Patxi · Sábado, 15 de mayo de 2027 a las 12:45 en el Castillo de Batres, Madrid.">
   <meta name="robots" content="noindex, nofollow">
@@ -158,12 +159,20 @@
           
         </div>
         <div class="rsvp-card" data-reveal="">
+          <div id="confirmacion-telefono" hidden>
+            <h3>Confirma por teléfono</h3>
+            <p>Para confirmar tu asistencia, llama a Patxi. Si vienes con acompañante, cuéntale también qué autobuses necesitáis y si hay alguna alergia que debamos tener en cuenta.</p>
+            <p><a href="#contacto-patxi">Llamar a Patxi</a></p>
+          </div>
+          <noscript><p>Para confirmar tu asistencia, <a href="#contacto-patxi">llama a Patxi</a>.</p></noscript>
           <form id="rsvp-form" method="post" novalidate="">
+            <p hidden id="servicio-confirmaciones" class="field-help" role="status">No hemos podido conectar con el formulario. Puedes <a href="#contacto-patxi">llamar a Patxi para confirmar</a> o intentarlo de nuevo más tarde.</p>
             <div class="form-heading">
               <p class="step-count" id="step-count">Paso 1 de 3</p>
               <div class="step-track" aria-hidden="true"><span></span></div>
               <h3 id="step-title" tabindex="-1" aria-describedby="step-count">Tu asistencia</h3>
             </div>
+            <p class="field-help">Solo Patxi podrá consultar tu respuesta para organizar la boda. Indica únicamente las necesidades de menú que quieras compartir.</p>
             <fieldset id="step-attendance" class="form-section">
               <legend class="sr-only">Datos de asistencia</legend>
               <div class="field">
@@ -256,7 +265,7 @@
               <p class="review-message" id="rsvp-review-message" hidden=""></p>
             </section>
             <p id="form-error" class="form-error" role="alert" hidden=""></p>
-            <p class="field-help" id="form-contact" hidden="">También puedes <a href="#contacto">confirmar por teléfono</a>.</p>
+            <p class="field-help" id="form-contact" hidden="">También puedes <a href="#contacto-patxi">confirmar por teléfono con Patxi</a>.</p>
             <div class="form-actions">
               <button class="back-button" id="paso-anterior" type="button" hidden="">Volver</button>
               <button class="button submit" type="submit" disabled="">Continuar</button>
@@ -353,7 +362,7 @@
       <img class="contact-illustration" width="144" height="108" loading="lazy" src="art/tinta/telefono.svg" alt="">
       <address class="contacts">
         <div><strong>Isabel</strong><a href="tel:+34647918489">647 918 489</a></div>
-        <div><strong>Patxi</strong><a href="tel:+34620044031">620 044 031</a></div>
+        <div id="contacto-patxi"><strong>Patxi</strong><a href="tel:+34620044031">620 044 031</a></div>
       </address>
       <div class="footer-ending">
 
@@ -362,4 +371,4 @@
     </div>
   </footer><dialog id="vuelo-isa" aria-label="Vuelo de Isabel y Patxi"><div class="sky" aria-hidden="true"><svg class="contrail" xmlns="http://www.w3.org/2000/svg"><defs><mask id="humo" maskUnits="userSpaceOnUse"><path id="tramo" fill="none" stroke="white" stroke-width="8"></path></mask></defs><path id="corazon" mask="url(#humo)"></path></svg><div class="aeroplane"><img src="assets/avion.webp" width="330" height="253" alt=""></div><div class="tow"><div class="signed">Isabel <span><em>&amp;</em> Patxi</span></div><div class="locket"><div class="portrait-window"><img class="photobooth" src="assets/fotos/fotomaton.webp" width="571" height="1330" alt="Isabel enseña su anillo junto a Patxi en el fotomatón"></div><img class="ribbon" src="art/papel/lazo.svg" width="640" height="490" alt=""></div><span class="hero-lettering" role="img" aria-label="Nos casamos"></span></div></div><button type="button" autofocus="">Saltar entrada</button></dialog>
 
-<script src="config.js"></script><script src="themes/03.js"></script><script src="ensayo.js"></script><script src="boda.js"></script><script src="comun.js"></script><script src="themes/vuelo-03.js"></script></body></html>
+<script src="config.js?v=final1"></script><script src="themes/03.js"></script><script src="ensayo.js"></script><script src="boda.js?v=final1"></script><script src="comun.js"></script><script src="themes/vuelo-03.js"></script></body></html>
