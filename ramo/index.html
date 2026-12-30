@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/bg.webp" as="image">
   <link rel="stylesheet" href="src/style.css?v=5">
-  <script defer src="config.js?v=5"></script>
+  <script defer src="config.js?v=6"></script>
   <script defer src="src/rules.js?v=5"></script>
   <script defer src="src/board.js?v=5"></script>
   <script defer src="src/draw.js?v=5"></script>
@@ -41,9 +41,9 @@
       <svg class="trail" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M20 270 Q230 0 550 52 T981 259"/></svg>
     </div>
     <form id="intro">
-      <label class="name"><svg><use href="#person"/></svg><input id="alias" maxlength="18" placeholder="Tu nombre o apodo" autocomplete="nickname" aria-label="Tu nombre o apodo" required pattern=".*\S.*"></label>
+      <label class="name"><svg><use href="#person"/></svg><input id="alias" maxlength="18" placeholder="Tu apodo público" autocomplete="nickname" aria-label="Tu nombre o apodo. Tu apodo y tu récord serán públicos." required pattern=".*\S.*"></label>
       <button class="btn main" id="start" type="submit"><svg><use href="#play"/></svg>Jugar</button>
-      <button type="button" class="btn rank" id="leaders"><span class="sprite s8"></span>Clasificación</button>
+      <button type="button" class="btn rank" id="leaders"><span class="sprite s8"></span>Top 5 de la boda</button>
       <output id="message" aria-live="polite"></output>
     </form>
   </section>
