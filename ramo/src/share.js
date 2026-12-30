@@ -6,7 +6,7 @@ globalThis.RamoShare=(()=>{
   async function load(name){
     if(!resources[name]){
       const img=new Image();
-      img.src='assets/'+({bride:'bride.webp?v=7',jugar:'jugar.png'}[name]||name+'.webp');
+      img.src='assets/'+({bride:'bride.webp?v=8',jugar:'jugar.png'}[name]||name+'.webp');
       await img.decode();resources[name]=img
     }
     return resources[name]

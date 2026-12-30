@@ -29,12 +29,14 @@ globalThis.RamoArt=(()=>{
     const i=name==='bride'?cover:new Image();
     if(name!=='bride')i.src='assets/'+name+'.webp'+(name==='vestido'?'?v=5':'');
     await i.decode();images[name]=i
-    if(name==='bride'){images.portrait=portraitLayer(i);coverFlight()}
+    if(name==='bride'){images.portrait=portraitLayer(i);portraitSize();coverFlight()}
   }));
   const controls=document.querySelector('.tools'),garden=document.getElementById('garden');
   let w,h,scale,sx,sy,dpr,layout,sky;
   function size(){
-    w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(devicePixelRatio||1,2);
+    w=canvas.clientWidth;h=canvas.clientHeight;
+    // Hasta 3x en móviles. Mantener el límite de 2x en pantallas grandes.
+    dpr=Math.min(devicePixelRatio||1,w*h<=450000?3:2);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     layout=hudLayout();
     // El vuelo y el tocado dejan libre el primer 17 % del escenario. Si falta
@@ -44,6 +46,7 @@ globalThis.RamoArt=(()=>{
     sx=Math.min(w/480,h/510);sy=(h-sky)/800;scale=Math.min(w/443,sy);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineJoin='round';ctx.lineCap='round';
     ctx.imageSmoothingQuality='high';
+    portraitSize();
   }
   size();
   const px=x=>w/2+(x-240)*sx;
@@ -133,23 +136,51 @@ globalThis.RamoArt=(()=>{
   function star(x,y,r){
     local(x,y,r/10,0,()=>path('M0 -12L3 -3L12 0L3 3L0 12L-3 3L-12 0L-3 -3Z','#ffde38',ink,1.8))
   }
-  // El retrato y el tocado proceden de la misma ilustración que abre el juego.
-  // El recorte deja fuera los brazos fijos y el velo, que se animan por separado.
-  // Un único recorte, preparado al cargar. La transición sobre la melena
-  // permite que el pelo quede detrás de los hombros durante el lanzamiento.
+  // Un solo retrato desde las flores hasta el cuello. Se genera una vez
+  // desde la ilustración 2x, sin volver a pegar una segunda barbilla.
   function portraitLayer(img){
     const layer=document.createElement('canvas');
-    layer.width=466;layer.height=440;
+    const f=img.naturalWidth/1079;
+    layer.width=Math.round(466*f);layer.height=Math.round(440*f);
     const g=layer.getContext('2d');
-    g.translate(-300,0);
-    const mask=new Path2D('M298 0H766V351Q728 360 732 389Q661 381 621 430L526 425L452 415L370 429Q324 397 353 349Q327 321 357 264L360 199L352 207L339 174L318 169L327 148L318 146L329 126L299 125Z');
+    g.scale(f,f);g.translate(-300,0);
+    const mask=new Path2D('M298 0H766V351Q728 360 732 389Q661 381 621 430L606 437H509L480 422L370 429Q324 397 353 349Q327 321 357 264L360 199L352 207L339 174L318 169L327 148L318 146L329 126L299 125Z');
     g.clip(mask);
-    g.drawImage(img,0,0);
-    const fade=g.createLinearGradient(0,365,0,412);
-    fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0');
-    g.globalCompositeOperation='destination-in';
-    g.fillStyle=fade;g.fillRect(300,0,466,440);
+    g.drawImage(img,300*f,0,466*f,440*f,300,0,466,440);
+    // Difuminar únicamente las puntas del pelo. Conservar bajo el mentón
+    // la misma sombra que en la portada, junto al inicio de los hombros.
+    const tips=document.createElement('canvas');
+    tips.width=466;tips.height=130;
+    const m=tips.getContext('2d');
+    const fade=m.createLinearGradient(0,0,0,82);
+    fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
+    m.fillStyle=fade;m.fillRect(0,0,466,130);
+    const sides=m.createLinearGradient(0,0,466,0);
+    sides.addColorStop(0,'#000');sides.addColorStop(.35,'#000');
+    sides.addColorStop(.44,'#0000');sides.addColorStop(.67,'#0000');
+    sides.addColorStop(.76,'#000');sides.addColorStop(1,'#000');
+    m.globalCompositeOperation='destination-in';
+    m.fillStyle=sides;m.fillRect(0,0,466,130);
+    g.globalCompositeOperation='destination-out';g.drawImage(tips,300,310);
     return layer
+  }
+  function portraitSize(){
+    const source=images.portrait;
+    if(!source)return;
+    const goal=Math.max(1,Math.min(source.width,Math.ceil(2*93.2*brideScale*scale*dpr)));
+    if(images.head?.width===goal)return;
+    // Conservar dos muestras por píxel para que el último escalado, junto
+    // al movimiento de la cabeza, mantenga la nitidez de los ojos y la sonrisa.
+    let prev=source;
+    while(prev.width>goal){
+      const mip=document.createElement('canvas');
+      mip.width=Math.max(goal,Math.ceil(prev.width/2));
+      mip.height=Math.round(mip.width*source.height/source.width);
+      const g=mip.getContext('2d');
+      g.imageSmoothingQuality='high';g.drawImage(prev,0,0,mip.width,mip.height);
+      prev=mip
+    }
+    images.head=prev
   }
   function bridalPortrait(){
     const hair=ctx.createLinearGradient(-38,0,35,0);
@@ -157,7 +188,7 @@ globalThis.RamoArt=(()=>{
     hair.addColorStop(.55,'#1c1514');hair.addColorStop(1,'#352623');
     path('M-34 -33C-38 -19 -45 15 -36 24Q-36 19 -34 17Q-30 34 -7 27L8 21Q30 28 34 8Q39 13 40 14C34 4 41 -10 33 -33Z',hair,'#241919',1.2);
     path('M-35 -19Q-43 -6 -37 12M-29 -14Q-34 7 -26 18M31 -19Q37 1 30 12',null,'#514041',1.3);
-    ctx.drawImage(images.portrait,-51.6,-88.4,93.2,88)
+    ctx.drawImage(images.head,-51.6,-88.4,93.2,88)
   }
   function veil(swing){
     local(-21,-67,1,swing,()=>{
@@ -181,7 +212,7 @@ globalThis.RamoArt=(()=>{
     return {upper,lower,ex,ey,wx,wy}
   }
   const released=bridalPose(1,0);
-  function bridalArm(pose,tone){
+  function bridalArm(pose,body,side,shadows){
     const {upper,lower,ex,ey,wx,wy}=pose;
     const fan=lower-.08,c=Math.cos(fan),s=Math.sin(fan);
     const ux=Math.cos(upper),uy=Math.sin(upper),fx=Math.cos(lower),fy=Math.sin(lower);
@@ -190,7 +221,7 @@ globalThis.RamoArt=(()=>{
     const inset=radius*Math.tan((upper-lower)/2);
     const ix=ex+radius*uy-inset*ux,iy=ey-radius*ux-inset*uy;
     const p=new Path2D();
-    p.moveTo(9,-16);p.bezierCurveTo(9,-4,12,-6.2,17,-6.3);
+    p.moveTo(12,-7.3);p.bezierCurveTo(13,-6.3,15,-6.2,17,-6.3);
     p.bezierCurveTo(24,-6.4,ix-9*ux,iy-9*uy,ix-2*ux,iy-2*uy);
     p.quadraticCurveTo(ix,iy,ix+2*fx,iy+2*fy);
     p.bezierCurveTo(ix+7*fx,iy+7*fy,wx-5*fx+3*s,wy-5*fy-3*c,wx+2.9*s,wy-2.9*c);
@@ -209,12 +240,10 @@ globalThis.RamoArt=(()=>{
     p.quadraticCurveTo(15.7,6.5,14,10);
     const outline=new Path2D(p);
     shape(outline,null,'#2a1929',2.2);
-    p.lineTo(9,19);p.lineTo(-1,19);p.lineTo(-1,-16);p.closePath();
-    shape(p,'#ffc497',null);
-    ctx.save();ctx.clip(p);
-    ctx.fillStyle=tone;ctx.fillRect(-1,-16,11,10);
-    ctx.translate(0,-1.15);shape(outline,null,'#c6734d44',1.8);
-    ctx.restore()
+    p.lineTo(9,19);p.lineTo(0,19);p.lineTo(0,-12.5);
+    p.lineTo(10,-12.5);p.bezierCurveTo(10,-9,10.8,-8,12,-7.3);p.closePath();
+    const mirror=new DOMMatrix([side,0,0,1,0,0]);
+    body.addPath(p,mirror);shadows.addPath(outline,mirror)
   }
   const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
   function bride(s){
@@ -232,19 +261,24 @@ globalThis.RamoArt=(()=>{
       ctx.translate(0,shoulderY);
       veil(.035*swing-(reduced?0:.055*lift*direction));
       bridalPortrait();
-      const tone=ctx.createLinearGradient(0,-15,0,-6);
-      tone.addColorStop(0,'#c2744d');tone.addColorStop(1,'#ffc497');
+      const body=new Path2D(),shadows=new Path2D();
       for(const d of [-1,1]){
         const power=d===direction?lift:lift*.34;
         const bend=d===side?windup:windup*.2;
         ctx.save();ctx.scale(d,1);
-        bridalArm(bridalPose(power+(1-lift)*swing*.045*d,bend),tone);
+        bridalArm(bridalPose(power+(1-lift)*swing*.045*d,bend),body,d,shadows);
         ctx.restore()
       }
-      // Mantener la línea real de la barbilla por delante del cuello ilustrado.
-      ctx.save();
-      ctx.clip(new Path2D('M-14 -24H14V-17Q-1 -9 -14 -18Z'));
-      ctx.drawImage(images.bride,488,322,140,80,-14,-24,28,16);
+      // Piel de la ilustración en ambos brazos. La luz del cuello se
+      // incorpora gradualmente en una sola superficie, sin costura central.
+      const tone=ctx.createRadialGradient(0,-30,20.2,0,-30,25.3);
+      tone.addColorStop(0,'#d5967000');
+      tone.addColorStop(.4,'#e1a47f58');
+      tone.addColorStop(.92,'#edb293');
+      tone.addColorStop(1,'#edb293');
+      shape(body,tone,null);
+      ctx.save();ctx.clip(body);
+      ctx.translate(0,-1.15);shape(shadows,null,'#a7584045',1.8);
       ctx.restore();
       ctx.drawImage(images.vestido,-85,-4,170,118);
     })
