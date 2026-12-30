@@ -5,6 +5,9 @@
   const sky=box.querySelector('.sky'), trace=box.querySelector('.contrail');
   const trail=box.querySelector('#corazon'), mask=box.querySelector('#tramo');
   const plane=box.querySelector('.aeroplane'), card=box.querySelector('.tow');
+  // La estela nace en la punta de la cola, también al girar y al despegar.
+  const tailX=1136/1152, tailY=590/883;
+  plane.style.transformOrigin=(tailX*100)+'% '+(tailY*100)+'%';
   const skip=box.querySelector('button');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0, guard=0, start=0, s, lastProgress=0;
@@ -15,13 +18,15 @@
     const w=sky.clientWidth, h=sky.clientHeight, portrait=w<=h;
     const pw=plane.offsetWidth, ph=plane.offsetHeight;
     const cw=card.offsetWidth, ch=card.offsetHeight;
-    const r=portrait?Math.min(w*.114,h*.072):Math.min(w*.059,h*.107);
+    const r=portrait?Math.min(w*.114,h*.066):Math.min(w*.059,h*.107);
     const x=portrait?w*.535:w*.385;
-    const y=portrait?Math.max(ph*.64+7,(h-ch)*.33):h*.439;
-    const ax=portrait?Math.max(pw*.75,w*.254):Math.max(pw*.81,w*.222);
+    // En el giro superior deben caber el radio del corazón y la mano levantada.
+    const y=portrait?Math.max(ph*.66+r+7,(h-ch)*.33):h*.439;
+    // Dejar sitio a la hélice en el margen izquierdo del corazón.
+    const ax=portrait?Math.max(pw*.96,w*.318):Math.max(pw*1.02,w*.259);
     const ay=y-r*.39;
     const cx=portrait?w*.50:w*.717, cy=portrait?h*.548:h*.466;
-    const joinX=portrait?w*1.04:cx-cw*.45, joinY=portrait?y+r*2.15:cy+ch*.057;
+    const joinX=portrait?w*1.04:cx-cw*.45, joinY=portrait?Math.min(y+r*2.15,cy-ch*.5-6):cy+ch*.057;
     // Una sola trayectoria. El primer tramo se recorta en el borde del retrato al llegar.
     const d=[
       'M',w+pw,y+r*2.4,
@@ -49,7 +54,7 @@
     const angle=Math.sin(t*21)*5.5*(1-ease((t-.51)/.1))+3+lift*13;
     const adjustedX=mix(point.x,-pw*.42,lift);
     const adjustedY=mix(point.y,ay-h*.21,lift);
-    plane.style.transform='translate3d('+(adjustedX-pw*.78)+'px,'+(adjustedY-ph*.59)+'px,0) rotate('+angle+'deg) scale('+(1-.32*lift)+')';
+    plane.style.transform='translate3d('+(adjustedX-pw*tailX)+'px,'+(adjustedY-ph*tailY)+'px,0) rotate('+angle+'deg) scale('+(1-.32*lift)+')';
     mask.setAttribute('stroke-dashoffset',Math.max(0,length-distance));
     
     trail.style.opacity=String(.93*(1-ease((t-.74)/.15)));
