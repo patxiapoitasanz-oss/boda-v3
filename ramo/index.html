@@ -9,13 +9,13 @@
   <link rel="icon" href="assets/flor.svg">
   <link rel="preload" href="assets/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/bg.webp" as="image">
-  <link rel="stylesheet" href="src/style.css?v=5">
+  <link rel="stylesheet" href="src/style.css?v=7">
   <script defer src="config.js?v=6"></script>
   <script defer src="src/rules.js?v=5"></script>
   <script defer src="src/board.js?v=5"></script>
-  <script defer src="src/draw.js?v=5"></script>
+  <script defer src="src/draw.js?v=7"></script>
   <script defer src="src/audio.js?v=6"></script>
-  <script defer src="src/share.js?v=5"></script>
+  <script defer src="src/share.js?v=7"></script>
   <script defer src="src/game.js?v=5"></script>
 </head>
 <body data-mode="home">
@@ -35,10 +35,10 @@
   <section id="home" aria-label="Inicio">
     <h1><img src="assets/title.webp" alt="¡A por el ramo!" fetchpriority="high"></h1>
     <div class="actors" aria-hidden="true">
-      <img class="bride" src="assets/bride.webp?v=5" alt="">
+      <img class="bride" src="assets/bride.webp?v=7" alt="">
       <img class="runner" src="assets/player.webp" alt="">
       <div class="toss"><span class="sprite s0"></span></div>
-      <svg class="trail" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M20 270 Q230 0 550 52 T981 259"/></svg>
+      <svg class="trail"><path/></svg>
     </div>
     <form id="intro">
       <label class="name"><svg><use href="#person"/></svg><input id="alias" maxlength="18" placeholder="Tu apodo público" autocomplete="nickname" aria-label="Tu nombre o apodo. Tu apodo y tu récord serán públicos." required pattern=".*\S.*"></label>

@@ -5,8 +5,31 @@ globalThis.RamoArt=(()=>{
   const {clamp,EDGE,multiplier}=RamoRules;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images={};
-  const ready=Promise.all(['icons','actores','lawn','vestido'].map(async name=>{
-    const i=new Image();i.src='assets/'+name+'.webp'+(name==='vestido'?'?v=5':'');await i.decode();images[name]=i
+  // La estela de portada se ancla a las puntas de los dedos y al ramo.
+  // El dibujo puede ocupar solo una parte del elemento por object-fit:contain.
+  const cover=document.querySelector('.bride'),bouquet=document.querySelector('.toss');
+  const trail=document.querySelector('.trail path');
+  function coverFlight(){
+    if(!cover.offsetWidth||!cover.naturalWidth)return;
+    const width=cover.offsetWidth,height=cover.offsetHeight;
+    const ratio=cover.naturalWidth/cover.naturalHeight;
+    const drawn=Math.min(width,height*ratio);
+    const x=cover.offsetLeft+width/2+.438*drawn;
+    const y=cover.offsetTop+height/2-.45*drawn/ratio;
+    const tx=bouquet.offsetLeft+bouquet.offsetWidth*.5;
+    const ty=bouquet.offsetTop+bouquet.offsetHeight*.47;
+    const span=tx-x,rise=Math.min(.32*span,height*.26);
+    trail.setAttribute('d',`M${x} ${y}C${x+span*.35} ${y-rise} ${tx-.32*span} ${ty-rise*.54} ${tx} ${ty}`);
+    const dash=clamp(span*.044,1.8,9);
+    trail.setAttribute('stroke-dasharray',dash+' '+(dash*1.7))
+  }
+  const coverObserver=new ResizeObserver(coverFlight);
+  coverObserver.observe(cover);coverObserver.observe(bouquet);coverObserver.observe(cover.parentElement);
+  const ready=Promise.all(['icons','actores','lawn','vestido','bride'].map(async name=>{
+    const i=name==='bride'?cover:new Image();
+    if(name!=='bride')i.src='assets/'+name+'.webp'+(name==='vestido'?'?v=5':'');
+    await i.decode();images[name]=i
+    if(name==='bride'){images.portrait=portraitLayer(i);coverFlight()}
   }));
   const controls=document.querySelector('.tools'),garden=document.getElementById('garden');
   let w,h,scale,sx,sy,dpr,layout,sky;
@@ -110,38 +133,120 @@ globalThis.RamoArt=(()=>{
   function star(x,y,r){
     local(x,y,r/10,0,()=>path('M0 -12L3 -3L12 0L3 3L0 12L-3 3L-12 0L-3 -3Z','#ffde38',ink,1.8))
   }
+  // El retrato y el tocado proceden de la misma ilustración que abre el juego.
+  // El recorte deja fuera los brazos fijos y el velo, que se animan por separado.
+  // Un único recorte, preparado al cargar. La transición sobre la melena
+  // permite que el pelo quede detrás de los hombros durante el lanzamiento.
+  function portraitLayer(img){
+    const layer=document.createElement('canvas');
+    layer.width=466;layer.height=440;
+    const g=layer.getContext('2d');
+    g.translate(-300,0);
+    const mask=new Path2D('M298 0H766V351Q728 360 732 389Q661 381 621 430L526 425L452 415L370 429Q324 397 353 349Q327 321 357 264L360 199L352 207L339 174L318 169L327 148L318 146L329 126L299 125Z');
+    g.clip(mask);
+    g.drawImage(img,0,0);
+    const fade=g.createLinearGradient(0,365,0,412);
+    fade.addColorStop(0,'#fff');fade.addColorStop(1,'#fff0');
+    g.globalCompositeOperation='destination-in';
+    g.fillStyle=fade;g.fillRect(300,0,466,440);
+    return layer
+  }
+  function bridalPortrait(){
+    const hair=ctx.createLinearGradient(-38,0,35,0);
+    hair.addColorStop(0,'#251d1b');hair.addColorStop(.24,'#3e2d29');
+    hair.addColorStop(.55,'#1c1514');hair.addColorStop(1,'#352623');
+    path('M-34 -33C-38 -19 -45 15 -36 24Q-36 19 -34 17Q-30 34 -7 27L8 21Q30 28 34 8Q39 13 40 14C34 4 41 -10 33 -33Z',hair,'#241919',1.2);
+    path('M-35 -19Q-43 -6 -37 12M-29 -14Q-34 7 -26 18M31 -19Q37 1 30 12',null,'#514041',1.3);
+    ctx.drawImage(images.portrait,-51.6,-88.4,93.2,88)
+  }
+  function veil(swing){
+    local(-21,-67,1,swing,()=>{
+      const satin=ctx.createLinearGradient(-65,67,0,90);
+      satin.addColorStop(0,'#fffdf9');satin.addColorStop(.45,'#d7dcff');
+      satin.addColorStop(.74,'#f9f8ff');satin.addColorStop(1,'#bcc7f1');
+      path('M8 -2C-31 -1 -26 50 -64 69Q-73 78 -61 82Q-77 94 -51 99Q-42 115 -23 104Q-15 115 -3 102L52 90Q78 96 77 80C53 61 74 9 23 0Z',satin,'#302955',1.55);
+      path('M-5 5Q-23 64 -64 78Q-42 86 -14 57Q-30 90 -59 91Q-38 100 -12 73Q-18 90 -37 102Q-9 98 -1 72L8 12Z','#8896d16e',null);
+      path('M-61 79Q-36 86 -18 63M-55 94Q-41 103 -16 83M-29 100Q-19 106 -6 92',null,'#fffaf5',1.9);
+      ctx.setLineDash([.4,2.3]);
+      path('M-63 72Q-69 79 -58 81Q-73 93 -50 97Q-40 113 -23 102Q-15 112 -6 100',null,'#fff7e6',2.2)
+    })
+  }
+  const brideScale=.90,shoulderY=-112;
+  // Cinemática del mismo brazo para ambos lados. El codo y la muñeca
+  // describen arcos de longitud constante alrededor de su articulación.
+  function bridalPose(lift,windup){
+    const upper=.48-.96*lift+.25*windup,lower=-.60-.23*lift-.40*windup;
+    const ex=17+27*Math.cos(upper),ey=27*Math.sin(upper);
+    const wx=ex+27*Math.cos(lower),wy=ey+27*Math.sin(lower);
+    return {upper,lower,ex,ey,wx,wy}
+  }
+  const released=bridalPose(1,0);
+  function bridalArm(pose,tone){
+    const {upper,lower,ex,ey,wx,wy}=pose;
+    const fan=lower-.08,c=Math.cos(fan),s=Math.sin(fan);
+    const ux=Math.cos(upper),uy=Math.sin(upper),fx=Math.cos(lower),fy=Math.sin(lower);
+    const radius=4.5;
+    // Las tangentes interiores se encuentran antes del centro del codo.
+    const inset=radius*Math.tan((upper-lower)/2);
+    const ix=ex+radius*uy-inset*ux,iy=ey-radius*ux-inset*uy;
+    const p=new Path2D();
+    p.moveTo(9,-16);p.bezierCurveTo(9,-4,12,-6.2,17,-6.3);
+    p.bezierCurveTo(24,-6.4,ix-9*ux,iy-9*uy,ix-2*ux,iy-2*uy);
+    p.quadraticCurveTo(ix,iy,ix+2*fx,iy+2*fy);
+    p.bezierCurveTo(ix+7*fx,iy+7*fy,wx-5*fx+3*s,wy-5*fy-3*c,wx+2.9*s,wy-2.9*c);
+    // Desde la muñeca, la mano abierta gira con el antebrazo.
+    const point=(x,y)=>[wx+x*c-y*s,wy+x*s+y*c];
+    const q=(a,b,x,y)=>p.quadraticCurveTo(...point(a,b),...point(x,y));
+    q(3.2,-4,4.6,-8.4);q(5.4,-10.7,6.8,-9);q(7.5,-8,6.5,-4.9);
+    q(6.4,-3.6,8.2,-4.2);q(9.5,-4.5,14,-7.2);q(17.2,-8,15.7,-5.3);q(14.1,-3.7,10.6,-2.1);
+    q(10,-1.4,11,-1.5);q(13,-1.8,17.4,-2.5);q(20.3,-2.2,18,-.3);q(15.7,.5,11.8,.7);
+    q(10.3,1,11.5,1.6);q(12,1.8,16.9,2.7);q(19,4.7,16.2,4.9);q(14,4.8,10.5,4);
+    q(9,3.8,10,4.8);q(12,6,13,7.2);q(14,9.3,11.5,8.6);q(5.4,4.4,0,2.9);
+    // El arco exterior rueda entre las dos tangentes y mantiene el grosor.
+    p.bezierCurveTo(wx-7*fx-2.9*s,wy-7*fy+2.9*c,ex+10*fx-5.3*fy,ey+10*fy+5.3*fx,ex-radius*fy,ey+radius*fx);
+    p.arc(ex,ey,radius,lower+Math.PI/2,upper+Math.PI/2);
+    p.bezierCurveTo(ex-radius*uy-7*ux,ey+radius*ux-7*uy,24,5.6,18,6.3);
+    p.quadraticCurveTo(15.7,6.5,14,10);
+    const outline=new Path2D(p);
+    shape(outline,null,'#2a1929',2.2);
+    p.lineTo(9,19);p.lineTo(-1,19);p.lineTo(-1,-16);p.closePath();
+    shape(p,'#ffc497',null);
+    ctx.save();ctx.clip(p);
+    ctx.fillStyle=tone;ctx.fillRect(-1,-16,11,10);
+    ctx.translate(0,-1.15);shape(outline,null,'#c6734d44',1.8);
+    ctx.restore()
+  }
+  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
   function bride(s){
-    const t=s.t, lift=Math.max(0,1-Math.abs(t-s.toss)/320),d=s.throwSide||1;
-    const base=318*sy;
-    oval(w/2,base+3*scale,70*scale,11*scale,'#59382440');
-    local(w/2,base-lift*9*scale,scale*.86,lift*.055*d,()=>{
-      // Velo, brazos articulados y hombros descubiertos.
-      local(-24,-178,1,reduced?0:.045*Math.sin(t*.004)-.09*lift,()=>{
-        path('M7 0C-34 2 -23 73 -83 98Q-86 115 -63 113Q-60 133 -37 125Q-24 146 6 129L53 120Q97 125 82 96C62 57 70 14 43 2Z','#f4faffec','#29365e',2.4);
-        path('M0 9Q-14 77 -75 102Q-57 105 -46 96L-55 114Q-29 113 -20 83L-25 113Q-4 86 0 9Z','#bac9f57a',null);
-        path('M-80 100Q-77 112 -59 107Q-56 126 -35 118Q-23 134 0 122',null,'#fff',3.3);
-      });
-      for(const side of [-1,1]){
-        const endX=side*(55+lift*9)+lift*10*d;
-        arm(side*22,-105,side*46,-92-lift*33,endX,-121-lift*37)
+    const t=s.t,base=318*sy;
+    const next=s.objects.find(e=>e.launch>t&&(!e.fromGroom||e.trade));
+    const ahead=next?next.launch-t:Infinity,age=t-s.toss;
+    const windup=ease((215-ahead)/100)*ease((ahead-45)/70);
+    const raising=ease((120-ahead)/120),settling=1-ease((age-45)/275);
+    const lift=Math.max(raising,settling);
+    const side=next&&(next.trade?next.extra:next.x)<240?-1:1;
+    const direction=raising>settling?side:s.throwSide||1;
+    const swing=reduced?0:Math.sin(t*.004);
+    oval(w/2,base+3*scale,(71-4*lift)*scale,10*scale,'#59382440');
+    local(w/2,base-(reduced?0:4*lift-1.6*windup)*scale,scale*brideScale,0,()=>{
+      ctx.translate(0,shoulderY);
+      veil(.035*swing-(reduced?0:.055*lift*direction));
+      bridalPortrait();
+      const tone=ctx.createLinearGradient(0,-15,0,-6);
+      tone.addColorStop(0,'#c2744d');tone.addColorStop(1,'#ffc497');
+      for(const d of [-1,1]){
+        const power=d===direction?lift:lift*.34;
+        const bend=d===side?windup:windup*.2;
+        ctx.save();ctx.scale(d,1);
+        bridalArm(bridalPose(power+(1-lift)*swing*.045*d,bend),tone);
+        ctx.restore()
       }
-      path('M-10 -141Q-6 -121 -17 -117Q-26 -117 -28 -105L-14 -91L14 -91L28 -105Q26 -117 17 -117Q6 -121 10 -141Z',skin,ink,2);
-      face(4,0,-82,77,105,.022*Math.sin(t*.005)-lift*.065*d);
-      ctx.drawImage(images.vestido,-82,-113,164,119);
-      // Tocado de flores a juego con el lazo de la cintura.
-      local(-25,-173,1,-.72,()=>{
-        path('M-14 0Q-25 -9 -24 0Q-22 8 -14 5L13 5Q24 6 24 -3Q17 -7 12 -2Z','#81b962',ink,1.8);
-        for(const j of [-1,1,0]){
-          local(12*j,j?1:-2,j?.77:1,0,()=>{
-            for(let i=0;i<5;i++){
-              ctx.rotate(2*Math.PI/5);
-              oval(0,5,4.6,5.1,j?'#fff5ed':'#ffb3c2','#944b63',.95)
-            }
-            oval(0,0,4.6,4.6,j?'#ffc565':'#f27797','#a7555b',.9);
-            oval(-1,-1,1.6,1.6,white)
-          })
-        }
-      });
+      // Mantener la línea real de la barbilla por delante del cuello ilustrado.
+      ctx.save();
+      ctx.clip(new Path2D('M-14 -24H14V-17Q-1 -9 -14 -18Z'));
+      ctx.drawImage(images.bride,488,322,140,80,-14,-24,28,16);
+      ctx.restore();
+      ctx.drawImage(images.vestido,-85,-4,170,118);
     })
   }
   function groom(x,y,k,lift,t,walking=false){
@@ -162,7 +267,9 @@ globalThis.RamoArt=(()=>{
     const f=clamp((t-e.launch)/e.duration,0,1);
     const target=extra?e.extra:e.x;
     const groomThrow=extra?!e.fromGroom:e.fromGroom;
-    const a=groomThrow?(e.side<0?107:373):240+(target<240?-49:49);
+    // La posición de salida coincide con la palma en todos los formatos.
+    const hand=(released.wx+5)*brideScale*scale/sx;
+    const a=groomThrow?(e.side<0?107:373):240+(target<240?-hand:hand);
     const bend=groomThrow?0:(target<240?-1:1)*Math.min(49,Math.min(target-EDGE,480-EDGE-target)*.45);
     let at=a+(target-a)*(1-(1-f)**2)+bend*Math.sin(f*Math.PI);
     if(e.gust){
@@ -174,7 +281,7 @@ globalThis.RamoArt=(()=>{
       const edge=target<240?31:449;
       at=f<.42?a+(edge-a)*f/.42:edge+(target-edge)*(f-.42)/.58
     }
-    const y=sy*(groomThrow?258:202);
+    const y=groomThrow?258*sy:318*sy+((shoulderY+released.wy-5)*brideScale-(reduced?0:4))*scale;
     return {f,x:px(at),y:y+(568*sy-y)*f-4*f*(1-f)*sy*150};
   }
   function flying(s){
