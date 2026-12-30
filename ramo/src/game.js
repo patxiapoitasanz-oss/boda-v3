@@ -12,81 +12,7 @@ let mode='home',s=null,name='',session,next,phaseBefore,ending=0,count=0,last=0;
 let saved,showId=0,dialog='',previousFocus,adminKey,forced=false;
 const keys=new Set();
 let pointerId,goal=null,previousDir=0,changed=-5000,announce=0;
-const sound=(()=>{
-  // El silencio se conserva entre partidas, pero no al volver a abrir el enlace.
-  let ac,muted=false,playing;
-  const clips={};
-  let voiceClips=[];
-  function reflect(){
-    $('sound').querySelector('use').setAttribute('href',muted?'#mute':'#loud');
-    $('sound').setAttribute('aria-label',muted?'Activar sonido':'Silenciar sonido');
-    $('sound').title=$('sound').getAttribute('aria-label');
-  }
-  reflect();
-  function unlock(){
-    if(muted)return;
-    try{
-      if(!ac){
-        const Context=window.AudioContext||window.webkitAudioContext;
-        ac=new Context();
-        for(const [k,url] of [['music','batres'],['voice','estoy-bien']]){
-          fetch('assets/'+url+'.mp3').then(r=>r.arrayBuffer()).then(buf=>ac.decodeAudioData(buf)).then(track=>{
-            clips[k]=track;if(k==='music'&&['run','count'].includes(mode))start()
-          }).catch(()=>{});
-        }
-      }
-      if(ac.state!=='running')ac.resume().catch(()=>{});
-    }catch{}
-  }
-  function stop(){
-    try{playing?.stop()}catch{}
-    playing=null;
-    for(const src of voiceClips)try{src.stop()}catch{}
-    voiceClips=[]
-  }
-  function start(){
-    if(muted||!ac||!clips.music||playing)return;
-    const gain=ac.createGain();gain.gain.value=.29;
-    playing=ac.createBufferSource();playing.loop=true;playing.buffer=clips.music;
-    playing.connect(gain);gain.connect(ac.destination);playing.start(0,((s?.t||0)/1000)%clips.music.duration)
-  }
-  function lose(){
-    stop();if(!ac||muted||!clips.voice)return;
-    const data=clips.voice;
-    for(const [when,offset] of [[0,0],[4.05,3.04]]){
-      const src=ac.createBufferSource();src.buffer=data;
-      const gain=ac.createGain();gain.gain.value=.94;
-      src.connect(gain);gain.connect(ac.destination);src.start(ac.currentTime+when,offset);
-      voiceClips.push(src)
-    }
-  }
-  function fx(type){
-    if(muted||!ac)return;
-    const burp=type==='beer';
-    const [from,to,dur]=({beer:[124,50,.48],catch:[510,1180,.13],bonus:[350,1620,.23],miss:[320,75,.39],heel:[190,48,.23],tick:[640,430,.1],go:[450,970,.19],shield:[290,1490,.2]})[type]||[];
-    if(!from)return;
-    const t=ac.currentTime;
-    const gen=ac.createOscillator(),gain=ac.createGain();
-    gen.type=burp?'sawtooth':type==='heel'?'triangle':'sine';
-    gen.frequency.setValueAtTime(from,t);
-    gen.frequency.exponentialRampToValueAtTime(to,t+dur);
-    gain.gain.setValueAtTime(.0001,t);
-    gain.gain.exponentialRampToValueAtTime(burp?.12:.16,t+.012);
-    gain.gain.exponentialRampToValueAtTime(.001,t+dur);
-    if(burp){
-      const mod=ac.createOscillator(),v=ac.createGain(),filter=ac.createBiquadFilter();
-      filter.type='lowpass';filter.frequency.value=590;
-      mod.frequency.value=23;v.gain.value=23;mod.connect(v);v.connect(gen.frequency);
-      mod.start(t);mod.stop(t+dur);gen.connect(filter);filter.connect(gain);
-    }else gen.connect(gain);
-    gain.connect(ac.destination);gen.start(t);gen.stop(t+dur)
-  }
-  function toggle(){
-    muted=!muted;reflect();
-    if(muted)stop();else{unlock();if(['count','run'].includes(mode))start();fx('tick')}
-  }
-  return {unlock,start,stop,lose,fx,toggle}
-})();
+const sound=RamoSound(()=>({mode,time:s?.t||0}));
 function inputClear(){
   keys.clear();goal=null;pointerId=null;previousDir=0;
 }
@@ -108,6 +34,7 @@ function closePanel(){
 function panel(kind,title,html,close=true){
   if(!dialog)previousFocus=document.activeElement;
   const id=++showId;dialog=kind;
+  $('overlay').dataset.panel=kind;
   $('heading').textContent=title;$('content').innerHTML=html;$('actions').replaceChildren();
   $('close').hidden=!close;$('overlay').hidden=false;$('overlay').scrollTop=0;
   $('home').inert=true;document.querySelector('nav').inert=kind!=='projection';
@@ -115,7 +42,19 @@ function panel(kind,title,html,close=true){
   return id
 }
 function action(text,fn,style='btn main'){
-  const b=document.createElement('button');b.textContent=text;b.className=style;b.onclick=fn;$('actions').append(b);
+  const b=document.createElement('button');b.textContent=text;b.className=style;$('actions').append(b);
+  // En móvil el primer toque después de un arrastre puede perder su click.
+  // Solo recuperar un toque breve y sin desplazamiento, nunca un gesto de scroll.
+  let tap,timer;
+  b.onclick=e=>{clearTimeout(timer);fn(e)};
+  b.onpointerdown=e=>{tap=e.isPrimary&&e.pointerType==='touch'?e:null};
+  b.onpointercancel=()=>{tap=null};
+  b.onpointerup=e=>{
+    if(tap?.pointerId===e.pointerId&&e.timeStamp-tap.timeStamp<500&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)<10){
+      timer=setTimeout(()=>{if(b.isConnected&&!b.disabled)b.click()},85)
+    }
+    tap=null
+  };
   return b
 }
 function home(){
@@ -127,12 +66,15 @@ function help(){
   panel('help','Cómo jugar','<p>'+controlHint+'<br>Atrapa los ramos antes de que caigan. Si fallas, pierdes una de tus tres vidas.</p>'+
     '<div class="line trio"><span class="sprite s0"></span><span class="sprite s1"></span><span class="sprite s2"></span>100, 250 y 500 puntos</div>'+
     ['Rosquilla · Puntos dobles 5 s','Cerveza · Controles invertidos 4 s','Tacón · Tropiezo de 1 s','Yogourt · Recupera una vida','Agua · Inmunidad 5 s'].map((v,i)=>'<div class="line"><span class="sprite s'+(3+i)+'"></span>'+v+'</div>').join('')+
-    '<p class="note">Encadena 5, 10, 20 o 30 ramos para multiplicar los puntos por 2, 3, 4 o 5. Con el agua puedes dejar caer ramos sin perder la racha.</p>'+
+    '<p class="note">Apunta al centro para sumar 50 puntos extra. Tres perfectos seguidos dan otros 300. Las rachas de 5, 10, 20 y 30 ramos multiplican por 2, 3, 4 y 5.</p>'+
+    '<p class="note">Si salen dos objetos a la vez, elige uno. El dorado vale más, pero es más difícil. Con viento o rebote, sigue la marca del suelo.</p>'+
     '<p class="note">Tu apodo y tu récord se verán en la clasificación.</p>');
   action('¡Entendido!',closePanel)
 }
 function paintBoard(data,container){
   container.replaceChildren();
+  const heading=container.previousElementSibling;
+  if(heading?.tagName==='H3')heading.lastChild.textContent=data.offline?'Top 5 de práctica':'Top 5 de la boda';
   const list=document.createElement('div');list.className='scores';container.append(list);
   for(const entry of data.list){
     const row=document.createElement('div');row.className='row'+(entry.me?' me':'');
@@ -145,6 +87,13 @@ function paintBoard(data,container){
   if(!data.total)note(data.offline?'Aún no hay partidas de práctica.':'Todavía no hay resultados. ¡Estrena la clasificación!');
   else if(data.mine)note('Tu puesto: '+data.mine.pos+' de '+data.total+' · Récord: '+money(data.mine.score));
   else note(data.total+(data.total===1?' participante':' participantes'));
+  if(data.mine){
+    const target=data.ahead||data.list.find(row=>row.pos===data.mine.pos-1);
+    if(target){
+      const diff=target.score-data.mine.score+50;
+      note('Te faltan '+money(diff)+' puntos para superar a '+target.name+'.');
+    }else if(data.mine.pos===1&&data.total>1)note('¡Vas en cabeza! ¿Quién te quitará el puesto?')
+  }
   if(data.unavailable)note('Sin conexión al Top 5 de la boda. Mostrando la práctica de este navegador.');
   else if(data.offline)note('Práctica · Solo en este navegador');
   else if(board.local)note('Clasificación del servidor local')
@@ -152,7 +101,11 @@ function paintBoard(data,container){
 async function ranking(view=false){
   if(view)setMode('projection');
   const id=panel(view?'projection':'ranking',view?'¡A por el ramo!':'Clasificación','<h3><span class="sprite s8"></span>Top 5 de la boda</h3><div id="rows" aria-live="polite">Cargando…</div>',!view);
-  if(view)action('Volver al juego',home,'link');
+  if(view){
+    const box=document.createElement('div');box.className='project-qr';
+    box.innerHTML='<img src="assets/jugar.png" alt="Código QR de acceso al juego">Escanea para jugar';
+    $('content').append(box);action('Volver al juego',home,'link')
+  }
   else{
     action('Volver',closePanel,'btn');
     action('Vista para proyectar',()=>{location.hash='directo'},'link')
@@ -194,13 +147,18 @@ function route(){
     action('Entrar',()=>$('private').requestSubmit())
   }else if(dialog)home()
 }
-function say(msg,duration=1500){
-  s.quote=msg;s.quoteUntil=s.t+duration
+function say(msg,duration=1500,priority=0){
+  if(s.quoteUntil>s.t&&s.priority>priority)return;
+  s.quote=msg;s.quoteUntil=s.t+duration;s.priority=priority
+}
+function ribbon(text,life,priority=1,celebrate=false){
+  if(s.banner&&s.banner.at+s.banner.life>s.t&&s.banner.priority>priority)return;
+  s.banner={at:s.t,text,life,priority,celebrate}
 }
 function populate(){
   while(!s.objects.length||s.objects[s.objects.length-1].due<s.t+3600){
     const e=next();s.objects.push(e);
-    if(e.fromGroom)s.allies.push(e)
+    if(e.fromGroom||e.extra!=null)s.allies.push(e)
   }
 }
 async function begin(){
@@ -223,23 +181,54 @@ async function begin(){
   $('start').disabled=$('leaders').disabled=$('help').disabled=$('alias').disabled=false;$('message').textContent='';
   next=schedule(session.seed);
   s=Object.assign(state(session.seed),{objects:[],allies:[],effects:[],speed:0,walk:0,joy:0,hurt:0,
-    toss:-3000,still:0,quote:'',quoteUntil:0});
+    toss:-3000,still:0,quote:'',quoteUntil:0,priority:0,stage:0,reverseSeconds:0});
+  const best=progress();s.mission=mission(best);
   populate();saved=null;inputClear();ending=0;count=3000;changed=-5000;
   setMode('count');$('number').textContent='3';
   document.querySelector('.tutorial').textContent=controlHint+' ¡Que no se caigan los ramos!';
+  if(best.runs)document.querySelector('.tutorial').textContent='Reto · '+s.mission.label;
   if(session.offline)document.querySelector('.tutorial').append(document.createElement('br'),'Práctica local · Sin conexión al Top 5');
-  sound.start();sound.fx('tick');say('Pensé que sería divertido',1650);art.size();art.paint(s)
+  sound.start();sound.fx('tick');say('Pensé que sería divertido',1650,1);art.size();art.paint(s)
 }
 function loss(){
-  ending=1;setMode('over');sound.lose();
+  advanceMission();ending=1;setMode('over');sound.lose();
   saved=board.submit(name,session,s).then(data=>({data}),()=>({failed:true}))
 }
+// Las metas se conservan en este navegador, nunca se envían al Top 5.
+function progressKey(){return 'metas.5.'+name.toLowerCase()}
+function progress(){
+  let stored;
+  try{stored=JSON.parse(board.get(progressKey()))}catch{}
+  const best={};
+  for(const item of ['score','triples','choices','maxCombo','runs']){
+    const v=stored?.[item];
+    best[item]=Number.isSafeInteger(v)&&v>0&&v<1e9?v:0
+  }
+  return best
+}
+function mission(best){
+  if(!best.triples)return {key:'triples',goal:1,label:'Encadena tres perfectos'};
+  if(!best.choices)return {key:'choices',goal:1,label:'Elige el dorado en un duelo'};
+  for(const n of [10,20,30]){
+    if(best.maxCombo<n)return {key:'maxCombo',goal:n,label:'Atrapa '+n+' ramos seguidos'};
+  }
+  if(best.runs%2)return {key:'maxCombo',goal:best.maxCombo+1,label:'Supera tu racha de '+best.maxCombo+' ramos'};
+  return {key:'score',goal:best.score+50,label:'Supera tus '+money(best.score)+' puntos'}
+}
+function advanceMission(){
+  const best=progress();best.runs++;
+  for(const item of ['score','triples','choices','maxCombo'])best[item]=Math.max(best[item],s[item]);
+  board.put(progressKey(),JSON.stringify(best));s.newMission=mission(best).label
+}
 function results(){
-  if(mode!=='over')return;
-  sound.stop();setMode('results');
-  const id=panel('results','¡Insolación!','<div class="big">'+money(s.score)+' <small>puntos</small></div><div class="stats"><span><span class="sprite s0"></span>'+s.caught+' ramos</span><span>Racha '+s.maxCombo+'</span></div><h3><span class="sprite s8"></span>Top 5 de la boda</h3><div id="rows" aria-live="polite">Guardando…</div>');
+  if(mode!=='over'&&dialog!=='card')return;
+  releaseCard();sound.stop();setMode('results');
+  const id=panel('results',art.endTitles[s.ending],'<div class="big">'+money(s.score)+' <small>puntos</small></div>'+
+    '<div class="stats"><span><span class="sprite s0"></span>'+s.caught+' ramos</span><span>Racha '+s.maxCombo+'</span><span>'+s.perfects+' perfectos</span></div>'+
+    '<p class="challenge'+(s.achieved?' achieved':'')+'">'+(s.achieved?'✓ Próximo reto':'Reto')+' · '+s.newMission+'</p><h3><span class="sprite s8"></span>Top 5 de la boda</h3><div id="rows" aria-live="polite">Guardando…</div>');
   action('Volver a jugar',begin);
-  action('Cambiar de jugador',()=>{home();$('alias').select()},'link');
+  action('Compartir reto',openCard,'btn share');
+  action('Cambiar jugador',()=>{home();$('alias').select()},'link');
   const link=document.createElement('a');link.textContent='Volver a la boda';link.className='link';link.href=RAMO_CONFIG.invitation;$('actions').append(link);
   async function update(){
     const result=await saved;
@@ -254,17 +243,41 @@ function results(){
   }
   update()
 }
+let currentCard;
+function releaseCard(){currentCard?.close();currentCard=null}
+async function openCard(){
+  const id=panel('card','¿Me superas?','<div id="preview" aria-live="polite">Preparando tu tarjeta…</div>');
+  try{
+    const card=await RamoShare.card(name,s);
+    if(id!==showId){card.close();return}
+    currentCard=card;
+    const img=new Image();img.src=card.href;img.alt=name+' · '+money(s.score)+' puntos en ¡A por el ramo!';
+    $('preview').replaceChildren(img);
+    if(card.canShare)action('Compartir tarjeta',async()=>{
+      try{await card.share()}catch(err){
+        if(err.name!=='AbortError')notify('Puedes guardar la imagen y adjuntarla a tu mensaje.')
+      }
+    });
+    const album=document.createElement('a');
+    album.href=card.href;album.download=card.filename;album.className=card.canShare?'link':'btn main';album.textContent='Guardar imagen';$('actions').append(album);
+    const whats=document.createElement('a');
+    whats.href=card.whatsapp;whats.target='_blank';whats.rel='noopener noreferrer';whats.className='link';whats.textContent='Retar por WhatsApp';$('actions').append(whats);
+  }catch{if(id===showId)$('preview').textContent='No se ha podido crear la tarjeta. Vuelve a probar.'}
+  if(id===showId)action('Volver a resultados',results,'link')
+}
 function pause(){
   if(!['count','run'].includes(mode))return;
   phaseBefore=mode;setMode('paused');sound.stop();
   panel('paused','Pausa','<p>'+controlHint+'</p><p class="note">Llevas '+money(s.score)+' puntos.</p>');
-  action('Continuar',resume);action('Abandonar partida',home,'link')
+  action('Continuar',resume);
+  action('Abandonar partida',home,'link')
 }
 function resume(){
   closePanel();setMode(phaseBefore);art.size();art.paint(s);sound.unlock();sound.start()
 }
 function close(){
   if(dialog==='paused')resume();
+  else if(dialog==='card')results();
   else if(['results','admin','projection'].includes(dialog)){adminKey='';home()}
   else closePanel()
 }
@@ -283,7 +296,15 @@ function step(dt){
   s.t+=dt;
   const dir=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
   const flip=s.reverse>s.t?-1:1;
-  if(s.prevFlip!==flip){if(s.prevFlip!=null)goal=null;s.prevFlip=flip}
+  if(s.prevFlip!==flip){
+    if(s.prevFlip!=null)goal=null;
+    s.prevFlip=flip
+  }
+  const remaining=Math.max(0,Math.ceil((s.reverse-s.t)/1000));
+  if(s.reverseSeconds!==remaining){
+    if(s.reverseSeconds>0)sound.fx(remaining?'pop':'clear');
+    s.reverseSeconds=remaining
+  }
   const dist=dir?dir*flip*SPEED*dt:goal===null?0:clamp(goal-s.x,-SPEED*dt,SPEED*dt);
   const old=s.x;
   if(s.t>s.stun){
@@ -307,21 +328,49 @@ function step(dt){
   s.effects=s.effects.filter(e=>e.at+e.life>s.t);
   s.allies=s.allies.filter(e=>e.launch+850>s.t);
   for(const e of s.objects){
-    if(e.wave&&e.n%19===0&&s.t>=e.launch-1300&&!e.warned){say('Prudencia…',1200);e.warned=true}
-    if(e.launch<=s.t&&!e.thrown){
-      e.thrown=true;
-      if(!e.fromGroom){s.toss=e.launch;s.throwSide=e.x<240?-1:1}
-      if(e.wave&&e.n%19===0)say('¡PUM PUM PUM!',1700)
+    if(e.wave&&e.slot===7&&s.t>=e.launch-935&&!e.warned){
+      say('Prudencia…',915,3);e.warned=true
     }
+    if(e.bounce&&!e.bounced&&s.t>=e.launch+.42*e.duration){
+      e.bounced=true;sound.fx('rebound')
+    }
+    if(e.launch>s.t||e.thrown)continue;
+    e.thrown=true;
+    if(!e.fromGroom||e.trade){s.toss=e.launch;s.throwSide=(e.trade?e.extra:e.x)<240?-1:1}
+    if(e.slot===0){
+      s.stage=e.stage;s.level=e.cycle+1;
+      if(e.cycle){
+        ribbon('Fase '+s.level+' · '+RamoRules.stages[e.stage],1090,2);
+        sound.fx('gust');
+        if(e.cycle===1)sound.aside('think')
+      }
+    }
+    if(e.wave&&e.slot===7){say('¡PUM PUM PUM!',Math.max(1600,e.duration+720),3);ribbon('¡Tres seguidos!',690,1)}
+    if(e.trade)ribbon(e.kind===7?'¿Agua o 500?':s.lives<3?'¿Vida o 500?':'¡A por el oro!',Math.min(950,e.duration-50),4);
+    else if(e.extra!=null){ribbon('¡Elige uno!',915,4);if(!e.cycle)sound.aside('ready')}
+    else if(e.kind===4&&s.shield<e.due)ribbon('¡Cerveza! · Al revés',Math.min(1080,e.duration-80),2);
+    else if(e.kind===6&&s.lives<3)ribbon('Yogourt · +1 vida',795,1);
+    else if(e.trick)ribbon('¡Cuidado con Patxi!',770,1)
   }
   if(s.objects[0].due<=s.t){
     const e=s.objects.shift(),r=resolve(s,e);
-    if(r.effect!=='pass')sound.fx(r.effect);
+    if(r.effect!=='pass')sound.fx(r.milestone||r.triple?'streak':r.perfect?'perfect':r.effect);
     if(r.effect==='catch')s.joy=380;
     if(r.effect==='miss'){s.hurt=650;navigator.vibrate?.(40)}
-    if(r.quote)say(r.quote,1900);
-    if(r.text||!r.hit)s.effects.push({at:s.t,life:720,x:e.x,bad:['miss','heel','beer'].includes(r.effect),text:r.text,
-      confetti:r.hit&&['catch','bonus','shield'].includes(r.effect),drop:!r.hit?e.kind:undefined});
+    if(r.effect==='beer')s.reverseSeconds=4;
+    if(r.effect==='bonus'&&e.kind===6&&s.lives>1&&r.text==='+1 vida')sound.aside('fine');
+    if(r.quote)say(r.quote,r.effect==='heel'?2370:r.effect==='beer'?1690:1800,r.milestone?1:2);
+    if(r.milestone){
+      const cheer={5:'¡Cinco seguidos!',10:'¡Diez del tirón!',20:'¡Veinte! ¡Qué manos!',30:'¡Treinta! ¡De leyenda!'};
+      ribbon(cheer[r.milestone]+' ×'+multiplier(s.combo),1150,3,true)
+    }else if(r.triple)ribbon('¡Tres perfectos! +300',820,1,true);
+    if(r.text||!r.hit)s.effects.push({at:s.t,life:r.effect==='beer'?1000:655,x:r.target,bad:['miss','heel','beer'].includes(r.effect),text:r.text,
+      confetti:r.hit&&['catch','bonus','shield'].includes(r.effect),drop:!r.hit?e.kind:undefined,
+      big:!!r.milestone||r.triple,perfect:r.perfect,triple:r.triple,burp:r.effect==='beer'});
+    if(!s.achieved&&s[s.mission.key]>=s.mission.goal){
+      s.achieved=true;
+      if(!r.milestone&&!r.triple)ribbon('¡Reto conseguido!',1000,3,true)
+    }
     if(!s.lives){loss();return}
     populate()
   }
@@ -422,9 +471,9 @@ $('skip').onclick=results;
 $('overlay').onclick=e=>{if(e.target===$('overlay')&&dialog!=='projection')close()};
 window.render_game_to_text=()=>JSON.stringify({
   mode,dialog,axes:'480 x 800, origen arriba izquierda, x derecha, y abajo, tiempos en ms',
-  countdown:count,ending,t:s?.t,x:s?.x,score:s?.score,lives:s?.lives,combo:s?.combo,
-  visible:s?.objects.filter(e=>e.launch<=s.t).map(e=>({item:RamoRules.labels[e.kind],target:e.x,remaining:e.due-s.t})),
-  reverse:s?.reverse,shield:s?.shield,double:s?.double,stun:s?.stun,quote:art.caption(s,ending)
+  countdown:count,ending,t:s?.t,x:s?.x,score:s?.score,lives:s?.lives,combo:s?.combo,level:s?.level,phase:RamoRules.stages[s?.stage],mission:s?.mission?.label,achieved:!!s?.achieved,perfects:s?.perfects,triples:s?.triples,
+  visible:s?.objects.filter(e=>e.launch<=s.t).map(e=>({item:RamoRules.labels[e.kind],target:e.x,gold:e.extra,wind:e.gust,bounce:e.bounce,trick:e.trick,remaining:e.due-s.t})),
+  notice:s?.banner&&s.banner.at+s.banner.life>s.t?s.banner.text:null,reverse:s?.reverse,shield:s?.shield,double:s?.double,stun:s?.stun,quote:art.caption(s,ending)
 });
 if(test){
   if(launchParams.get('prueba'))$('alias').value=launchParams.get('prueba');
