@@ -12,7 +12,7 @@ let mode='home',s=null,name='',session,next,phaseBefore,ending=0,count=0,last=0;
 let saved,showId=0,dialog='',previousFocus,adminKey,forced=false;
 const keys=new Set();
 let pointerId,goal=null,previousDir=0,changed=-5000,announce=0;
-const sound=RamoSound(()=>({mode,time:s?.t||0}));
+const sound=RamoSound(()=>({mode,time:s?.t||0,clock:(s?.t||0)-count,speech:s?.speech}));
 function inputClear(){
   keys.clear();goal=null;pointerId=null;previousDir=0;
 }
@@ -147,9 +147,26 @@ function route(){
     action('Entrar',()=>$('private').requestSubmit())
   }else if(dialog)home()
 }
+const warningLead=935;
+const lines={
+  'Pensé que sería divertido':'divertido',
+  '¡Atacar y retroceder!':'atacar',
+  'Prudencia…':'prudencia'
+};
 function say(msg,duration=1500,priority=0){
   if(s.quoteUntil>s.t&&s.priority>priority)return;
-  s.quote=msg;s.quoteUntil=s.t+duration;s.priority=priority
+  const key=lines[msg];
+  if(key==='atacar'){
+    // Evita repetir la grabación al zigzaguear o cortarla justo antes de una ráfaga.
+    if(s.t<s.nextAttack||s.objects.some(e=>e.wave&&e.slot===7&&!e.warned&&e.launch-warningLead-s.t<2100))return;
+    s.nextAttack=s.t+5500;
+    duration=2100
+  }
+  s.quote=msg;s.quoteUntil=s.t+duration;s.priority=priority;
+  // La segunda mitad del aviso continúa en la misma toma.
+  if(msg==='¡PUM PUM PUM!')return;
+  s.speech=key?{key,at:s.t-count}:null;
+  sound.syncSpeech()
 }
 function ribbon(text,life,priority=1,celebrate=false){
   if(s.banner&&s.banner.at+s.banner.life>s.t&&s.banner.priority>priority)return;
@@ -181,7 +198,7 @@ async function begin(){
   $('start').disabled=$('leaders').disabled=$('help').disabled=$('alias').disabled=false;$('message').textContent='';
   next=schedule(session.seed);
   s=Object.assign(state(session.seed),{objects:[],allies:[],effects:[],speed:0,walk:0,joy:0,hurt:0,
-    toss:-3000,still:0,quote:'',quoteUntil:0,priority:0,stage:0,reverseSeconds:0});
+    toss:-3000,still:0,quote:'',quoteUntil:0,priority:0,nextAttack:0,stage:0,reverseSeconds:0});
   const best=progress();s.mission=mission(best);
   populate();saved=null;inputClear();ending=0;count=3000;changed=-5000;
   setMode('count');$('number').textContent='3';
@@ -328,8 +345,8 @@ function step(dt){
   s.effects=s.effects.filter(e=>e.at+e.life>s.t);
   s.allies=s.allies.filter(e=>e.launch+850>s.t);
   for(const e of s.objects){
-    if(e.wave&&e.slot===7&&s.t>=e.launch-935&&!e.warned){
-      say('Prudencia…',915,3);e.warned=true
+    if(e.wave&&e.slot===7&&s.t>=e.launch-warningLead&&!e.warned){
+      say('Prudencia…',warningLead,3);e.warned=true
     }
     if(e.bounce&&!e.bounced&&s.t>=e.launch+.42*e.duration){
       e.bounced=true;sound.fx('rebound')
@@ -345,7 +362,7 @@ function step(dt){
         if(e.cycle===1)sound.aside('think')
       }
     }
-    if(e.wave&&e.slot===7){say('¡PUM PUM PUM!',Math.max(1600,e.duration+720),3);ribbon('¡Tres seguidos!',690,1)}
+    if(e.wave&&e.slot===7){say('¡PUM PUM PUM!',Math.max(1700,e.duration+720),3);ribbon('¡Tres seguidos!',690,1)}
     if(e.trade)ribbon(e.kind===7?'¿Agua o 500?':s.lives<3?'¿Vida o 500?':'¡A por el oro!',Math.min(950,e.duration-50),4);
     else if(e.extra!=null){ribbon('¡Elige uno!',915,4);if(!e.cycle)sound.aside('ready')}
     else if(e.kind===4&&s.shield<e.due)ribbon('¡Cerveza! · Al revés',Math.min(1080,e.duration-80),2);

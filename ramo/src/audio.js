@@ -11,10 +11,14 @@ globalThis.RamoSound=read=>{
     button.title=button.getAttribute('aria-label')
   }
   reflect();
-  const files={music:'arcade',voice:'estoy-bien',ready:'a-ver',beer:'burp'};
+  const files={divertido:'divertido',atacar:'atacar',prudencia:'prudencia',
+    music:'arcade',voice:'estoy-bien',ready:'a-ver',beer:'burp'};
+  const lengths={divertido:2.395,atacar:2.1,prudencia:2.589};
+  let spoken=null,voiceSource=null,restoreVolume;
+  const musicVolume=.30,backgroundVolume=.085;
   const players={},pending=new Set();
   function later(fn,seconds){
-    const id=setTimeout(()=>{pending.delete(id);fn()},seconds*1000);pending.add(id)
+    const id=setTimeout(()=>{pending.delete(id);fn()},seconds*1000);pending.add(id);return id
   }
   // Algunos navegadores pueden reproducir MP3 pero no ofrecen Web Audio.
   function direct(key){
@@ -32,7 +36,8 @@ globalThis.RamoSound=read=>{
       player.play()?.catch(()=>{if(player===music)music=null});
       if(length)later(()=>player.pause(),length)
     };
-    if(at)later(play,at);else play()
+    if(at)later(play,at);else play();
+    return player
   }
   function unlock(){
     if(muted)return;
@@ -41,11 +46,14 @@ globalThis.RamoSound=read=>{
         const Context=window.AudioContext||window.webkitAudioContext;
         if(!Context)throw Error();
         ac=new Context();bus=ac.createGain();bus.gain.value=.83;bus.connect(ac.destination);
-        level=ac.createGain();level.gain.value=.30;level.connect(bus);
+        level=ac.createGain();level.gain.value=musicVolume;level.connect(bus);
         for(const [key,file] of Object.entries(files)){
           fetch('assets/'+file+'.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
             .then(buf=>ac.decodeAudioData(buf)).then(track=>{clips[key]=track})
-            .catch(()=>direct(key)).then(()=>{if(key==='music'&&active())start()})
+            .catch(()=>direct(key)).then(()=>{
+              if(key==='music')start();
+              if(key===read().speech?.key)syncSpeech()
+            })
         }
       }catch{
         ac=null;
@@ -64,17 +72,21 @@ globalThis.RamoSound=read=>{
   }
   function stop(){
     for(const src of sources)try{src.stop()}catch{}
-    sources.clear();music=null;voiceEnds=0;
+    sources.clear();music=null;voiceEnds=0;spoken=null;voiceSource=null;
     for(const id of pending)clearTimeout(id);
     pending.clear();
     for(const player of Object.values(players))player.pause();
-    if(level){level.gain.cancelScheduledValues(0);level.gain.value=.30}
+    if(level){level.gain.cancelScheduledValues(0);level.gain.value=musicVolume}
   }
   function start(){
-    if(muted||music||!active())return;
+    if(muted||!active())return;
+    syncSpeech();
+    if(music)return;
     if(players.music){
       music=players.music;
-      playDirect('music',0,(read().time/1000)%(music.duration||40),0,.30);return
+      const volume=pending.has(restoreVolume)?backgroundVolume:musicVolume;
+      playDirect('music',0,(read().time/1000)%(music.duration||40),0,volume);
+      return
     }
     if(!ac||!clips.music)return;
     music=keep(ac.createBufferSource());music.loop=true;music.buffer=clips.music;
@@ -87,7 +99,42 @@ globalThis.RamoSound=read=>{
     const gain=ac.createGain();gain.gain.value=volume;
     source.connect(gain);gain.connect(bus);
     const start=ac.currentTime+at;
-    source.start(start,offset,duration||clips[key].duration-offset)
+    source.start(start,offset,duration||clips[key].duration-offset);
+    return source
+  }
+  function duck(seconds){
+    const target=seconds>0?backgroundVolume:musicVolume;
+    if(level){
+      const now=ac.currentTime;
+      level.gain.cancelScheduledValues(now);
+      level.gain.setTargetAtTime(target,now,.04);
+      if(seconds>0)level.gain.setTargetAtTime(musicVolume,now+seconds,.15)
+    }
+    if(players.music){
+      clearTimeout(restoreVolume);pending.delete(restoreVolume);
+      const volume=value=>{try{players.music.volume=value*.83}catch{}};
+      volume(target);
+      if(seconds>0)restoreVolume=later(()=>volume(musicVolume),seconds)
+    }
+  }
+  // El reloj de la partida se congela al pausar y empieza en -3000 durante la cuenta.
+  function syncSpeech(){
+    const {speech,clock}=read();
+    if(muted||!active()||speech===spoken)return;
+    if(voiceSource){
+      if(voiceSource.pause)voiceSource.pause();else voiceSource.stop();
+      voiceSource=null;voiceEnds=0;duck(0)
+    }
+    spoken=null;
+    if(!speech)return;
+    const {key,at}=speech;
+    const offset=Math.max(0,(clock-at)/1000);
+    const remaining=(clips[key]?.duration??lengths[key])-offset;
+    if(remaining<=0||(!clips[key]&&!players[key]))return;
+    spoken=speech;
+    voiceSource=sample(key,0,offset);
+    voiceEnds=(ac?.currentTime??performance.now()/1000)+remaining;
+    duck(remaining)
   }
   function aside(type){
     const at=ac?.currentTime??performance.now()/1000;
@@ -98,11 +145,8 @@ globalThis.RamoSound=read=>{
     }[type];
     if(!clips[key]&&!players[key])return;
     voiceEnds=at+length+2;
-    if(level){
-      level.gain.cancelScheduledValues(at);
-      level.gain.setTargetAtTime(.085,at,.04);level.gain.setTargetAtTime(.30,at+length,.15)
-    }
-    sample(key,0,offset,length,volume)
+    duck(length);
+    voiceSource=sample(key,0,offset,length,volume)
   }
   function lose(){
     stop();sample('voice',0,0,0,.98);sample('voice',4.05,3.04,0,.98)
@@ -130,5 +174,5 @@ globalThis.RamoSound=read=>{
     muted=!muted;reflect();
     if(muted)stop();else{unlock();if(active())start();fx('tick')}
   }
-  return {unlock,start,stop,lose,fx,aside,toggle}
+  return {unlock,start,stop,lose,fx,aside,toggle,syncSpeech}
 };

@@ -25,7 +25,7 @@ globalThis.RamoArt=(()=>{
   }
   const coverObserver=new ResizeObserver(coverFlight);
   coverObserver.observe(cover);coverObserver.observe(bouquet);coverObserver.observe(cover.parentElement);
-  const ready=Promise.all(['icons','actores','lawn','vestido','bride'].map(async name=>{
+  const ready=Promise.all(['icons','yogur','actores','lawn','vestido','bride'].map(async name=>{
     const i=name==='bride'?cover:new Image();
     if(name!=='bride')i.src='assets/'+name+'.webp'+(name==='vestido'?'?v=5':'');
     await i.decode();images[name]=i
@@ -71,6 +71,10 @@ globalThis.RamoArt=(()=>{
     ctx.fillStyle=c;ctx.fillText(msg,x,y,max)
   }
   function icon(k,x,y,side,angle=0){
+    if(k===6){
+      local(x,y,1,angle,()=>ctx.drawImage(images.yogur,-side/2,-side/2,side,side));
+      return
+    }
     local(x,y,1,angle,()=>ctx.drawImage(images.icons,k%3*306,Math.floor(k/3)*306,306,306,-side/2,-side/2,side,side))
   }
   // Cinco caras renderizadas del juego y el estampado comparten una textura.
@@ -361,7 +365,9 @@ globalThis.RamoArt=(()=>{
     }
     if(a===2){star(x+r*.42,y-r*.38,scale*11);star(x-r*.5,y+r*.25,scale*7)}
     if(danger)oval(x,y,r*.54,r*.54,'#ff96995c','#ed254a',scale*3);
-    icon(a,x,y,r,(item.x<240?-1:1)*((reduced?0:Math.PI*2*f)-.32));
+    // El envase se balancea sin ponerse boca abajo para que se lea la etiqueta.
+    const spin=a===6?(reduced?0:.22*Math.cos(Math.PI*f)):(reduced?0:Math.PI*2*f)-.32;
+    icon(a,x,y,r,(item.x<240?-1:1)*spin);
     if(danger&&f<.62){
       oval(x+r*.39,y-r*.34,11*scale,11*scale,'#ed254a',ink,2*scale);
       label('!',x+r*.39,y-r*.32,18*scale,white,null)
