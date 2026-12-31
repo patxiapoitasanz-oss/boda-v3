@@ -1,6 +1,8 @@
 # Isabel y Patxi · Guía de la web para Claude
 
-La [invitación](https://patxiapoitasanz-oss.github.io/boda-v3/) y [¡A por el ramo!](https://patxiapoitasanz-oss.github.io/boda-v3/ramo/) se sirven como archivos estáticos desde la rama `main` de GitHub Pages. **Edita la invitación en [v4/](v4/)**. Las etiquetas de entrega y el nombre de la carpeta son independientes. Por ejemplo, `boda-final-v5` incorporó el avión nuevo sin cambiar la ruta `v4/`.
+La [invitación](https://patxiapoitasanz-oss.github.io/boda-v3/) y [¡A por el ramo!](https://patxiapoitasanz-oss.github.io/boda-v3/ramo/) se sirven como archivos estáticos desde la rama `main` de GitHub Pages. La versión vigente está en [v10/](v10/). La dirección principal abre `v10/`.
+
+**Cada cambio va en una carpeta nueva.** Las versiones publicadas (`v4/`, `v5/` y `v10/`) no se modifican: copia la vigente en `vN/`, trabaja ahí con sus parámetros de versión, `canonical` y etiquetas `og:`, y cambia la redirección de la raíz solo cuando el propietario autorice publicarla. Los números de `v6` a `v9` corresponden a propuestas sin publicar.
 
 ## Primera prueba
 
@@ -11,7 +13,7 @@ git status -sb
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Abre [la portada local](http://127.0.0.1:8080/v4/?ensayo) para ver el vuelo o [el formulario en modo de ensayo](http://127.0.0.1:8080/v4/?ensayo#confirmar) para probar la asistencia. La primera visita se abre en español. Comprueba que se muestra **Modo de ensayo** antes de introducir datos ficticios. En la revisión final, el botón debe decir **Terminar ensayo**. El resultado debe indicar que no se ha enviado ni guardado ninguna respuesta. Detén el servidor con Ctrl+C.
+Abre [la portada local](http://127.0.0.1:8080/v10/?ensayo) para ver el vuelo o [el formulario en modo de ensayo](http://127.0.0.1:8080/v10/?ensayo#confirmar) para probar la asistencia. La primera visita se abre en español. Comprueba que se muestra **Modo de ensayo** antes de introducir datos ficticios. En la revisión final, el botón debe decir **Terminar ensayo**. El resultado debe indicar que no se ha enviado ni guardado ninguna respuesta. Detén el servidor con Ctrl+C.
 
 El parámetro `?ensayo` solo afecta al formulario de la invitación. El juego publicado usa una clasificación compartida. Para probar partidas completas, usa el entorno local independiente del juego.
 
@@ -19,19 +21,21 @@ El parámetro `?ensayo` solo afecta al formulario de la invitación. El juego pu
 
 | Si quieres cambiar… | Abre | Comprueba también |
 | --- | --- | --- |
-| Entrada y enlaces compartidos | [index.html](index.html) | Redirige a `v4/` conservando los parámetros y el fragmento. Mantén `.nojekyll`. |
-| Idiomas | [language.js](v4/language.js) | Español inicial. El botón ES/EN guarda la elección en batres.language. Al cambiar una frase del HTML, actualiza su equivalente en el diccionario y comprueba ambos calendarios. |
-| Textos, secciones y navegación | [v4/index.html](v4/index.html) | Conserva los identificadores, enlaces internos y etiquetas accesibles. |
-| Colores, tipografía y composición | [base.css](v4/base.css), [themes/03.css](v4/themes/03.css), [fonts.css](v4/fonts.css) | El HTML activa `data-theme="03"` y `data-portada="isa"`. Las reglas específicas de esta versión están en `themes/03.css`. |
-| Menú, cuenta atrás, confirmación y regalo | [boda.js](v4/boda.js) | Revisa la versión del script en el HTML y los textos que genera. |
-| Galería y avance del programa | [comun.js](v4/comun.js) | El visor busca la foto grande al quitar `-sm` del nombre de la miniatura. |
-| Desplegable de transporte | [themes/03.js](v4/themes/03.js) | El enlace `#como-llegar` debe abrirlo, incluso al entrar directamente. |
-| Avión y corazón | [themes/vuelo-03.js](v4/themes/vuelo-03.js) y [avion.webp](v4/assets/avion.webp) | El dibujo se reutiliza junto a las iniciales y en el vuelo. Revisa también `#silueta-avion` y `.aeroplane`. |
-| Fotos, dibujos y fuentes | [assets](v4/assets/), [art](v4/art/) y [fonts](v4/fonts/) dentro de `v4/` | Mantén proporciones, textos alternativos, licencias y versiones para móvil. |
-| Calendario | [v4/isabel-y-patxi.ics](v4/isabel-y-patxi.ics) y [copia de la raíz](isabel-y-patxi.ics) | Las dos copias deben seguir siendo idénticas. |
-| Entrada al juego | `#juego-ramo` en [v4/index.html](v4/index.html) | El enlace relativo `../ramo/` y el QR ya están en uso. |
+| Entrada y enlaces compartidos | [index.html](index.html) | Redirige a `v10/` conservando los parámetros y el fragmento. Mantén `.nojekyll`. |
+| Idiomas | [language.js](v10/language.js) | Español inicial. El botón ES/EN guarda la elección en batres.language. Al cambiar una frase del HTML, actualiza su equivalente en el diccionario y comprueba ambos calendarios. |
+| Textos, secciones y navegación | [v10/index.html](v10/index.html) | Conserva los identificadores, enlaces internos y etiquetas accesibles. |
+| Colores, tipografía y composición | [base.css](v10/base.css), [themes/03.css](v10/themes/03.css), [fonts.css](v10/fonts.css) | El HTML activa `data-theme="03"` y `data-portada="isa"`. Las reglas específicas de esta versión están en `themes/03.css`. |
+| Menú, cuenta atrás, confirmación y regalo | [boda.js](v10/boda.js) | Revisa la versión del script en el HTML y los textos que genera. |
+| Galería y avance del programa | [comun.js](v10/comun.js) | El visor busca la foto grande al quitar `-sm` del nombre de la miniatura. |
+| Transporte y aparcamiento | `#preguntas` y el programa en [v10/index.html](v10/index.html) | El ancla `#como-llegar` lleva a la dirección del castillo. Consérvala para los enlaces antiguos. |
+| Color | `--accent` y `--ink` en [themes/03.css](v10/themes/03.css) | Un solo granate, `#702538`, y un solo azul, `#163d71`. Los SVG de `v10/art/`, el icono y `compartir.jpg` los llevan incrustados. |
+| Despedida | `.farewell` en el HTML y en `themes/03.css`, [batres-noche.svg](v10/art/03/batres-noche.svg) y [ruta-03.js](v10/themes/ruta-03.js) | El avión recorta su silueta con una copia de `#silueta-avion`. |
+| Avión y corazón | [themes/vuelo-03.js](v10/themes/vuelo-03.js) y [avion.webp](v10/assets/avion.webp) | El dibujo se reutiliza junto a las iniciales y en el vuelo. Revisa también `#silueta-avion` y `.aeroplane`. |
+| Fotos, dibujos y fuentes | [assets](v10/assets/), [art](v10/art/) y [fonts](v10/fonts/) dentro de `v10/` | Mantén proporciones, textos alternativos, licencias y versiones para móvil. |
+| Calendario | [v10/isabel-y-patxi.ics](v10/isabel-y-patxi.ics) y [copia de la raíz](isabel-y-patxi.ics) | Las dos copias deben seguir siendo idénticas. |
+| Entrada al juego | `#juego-ramo` en [v10/index.html](v10/index.html) | El enlace relativo `../ramo/` y el QR ya están en uso. |
 
-La carpeta [assets de la raíz](assets/) conserva recursos de versiones anteriores. Las imágenes de la invitación actual están en `v4/assets/`. Respeta las rutas relativas porque la publicación vive bajo `/boda-v3/`.
+La carpeta [assets de la raíz](assets/) conserva recursos de versiones anteriores. Las imágenes de la invitación actual están en `v10/assets/`. Respeta las rutas relativas porque la publicación vive bajo `/boda-v3/`.
 
 ## Cambios que afectan a varios archivos
 
@@ -39,7 +43,7 @@ La carpeta [assets de la raíz](assets/) conserva recursos de versiones anterior
 
 **Avión.** El original mide 1152 × 883 píxeles. La estela nace en la cola, en el punto (1136, 590). El recorte SVG impide que la línea roja atraviese el dibujo durante el giro. Al sustituirlo, actualiza las dos referencias en el HTML, el contorno y el origen de la transformación. La entrada automática se omite si hay un fragmento en la URL o el usuario solicita menos movimiento. En ese último caso, «Volver a ver el vuelo» muestra una imagen estática.
 
-**Formulario.** [config.js](v4/config.js) contiene el destino del buzón y una clave pública. [ensayo.js](v4/ensayo.js) se carga antes de `boda.js` e intercepta el envío de prueba. En modo normal, el navegador cifra los datos y espera el acuse con el mismo identificador. Se ofrece una alternativa telefónica si falta la configuración o el cifrado. Los servicios de recogida y consulta se mantienen por separado. No subas respuestas, datos de prueba identificables, claves privadas ni credenciales.
+**Formulario.** [config.js](v10/config.js) contiene el destino del buzón y una clave pública. [ensayo.js](v10/ensayo.js) se carga antes de `boda.js` e intercepta el envío de prueba. En modo normal, el navegador cifra los datos y espera el acuse con el mismo identificador. Se ofrece una alternativa telefónica si falta la configuración o el cifrado. Los servicios de recogida y consulta se mantienen por separado. No subas respuestas, datos de prueba identificables, claves privadas ni credenciales.
 
 **Juego.** [ramo/](ramo/) es la copia publicada. Si tienes las fuentes locales, edita `minijuego-ramo/public/` y genera la publicación desde ese proyecto. Un cambio manual en `ramo/` puede perderse al recompilar. `src/game.js` gestiona la partida, `draw.js` dibuja, `rules.js` contiene las reglas, `audio.js` controla el sonido, `board.js` conecta el Top 5 y `share.js` genera la tarjeta. Los cambios de reglas deben coincidir con los del servidor del marcador.
 
@@ -49,6 +53,6 @@ La carpeta [assets de la raíz](assets/) conserva recursos de versiones anterior
 2. Prueba en vertical y horizontal, al menos en un móvil estrecho y un escritorio. Salta y repite el vuelo, abre el menú, amplía una foto y comprueba el calendario. Revisa que no haya errores en consola ni archivos ausentes.
 3. En modo de ensayo, prueba una negativa y una confirmación con acompañante y transportes distintos. Verifica que la pestaña Red no muestra ningún envío a `/confirmar`.
 4. Si el propietario ha autorizado la publicación, confirma únicamente los archivos revisados y sube `main`. GitHub Pages actualiza la web y el juego. Los servicios de datos tienen despliegues independientes.
-5. Comprueba el [enlace corto](https://patxiapoitasanz-oss.github.io/boda-v3/), el [ensayo publicado](https://patxiapoitasanz-oss.github.io/boda-v3/v4/?ensayo#confirmar) y el [juego](https://patxiapoitasanz-oss.github.io/boda-v3/ramo/). Si ves la entrega previa, revisa el despliegue y las versiones de los recursos antes de cambiar el código.
+5. Comprueba el [enlace corto](https://patxiapoitasanz-oss.github.io/boda-v3/), el [ensayo publicado](https://patxiapoitasanz-oss.github.io/boda-v3/v10/?ensayo#confirmar) y el [juego](https://patxiapoitasanz-oss.github.io/boda-v3/ramo/). Si ves la entrega previa, revisa el despliegue y las versiones de los recursos antes de cambiar el código.
 
 Para recuperar un cambio concreto, compara el archivo con la etiqueta anterior y prepara una corrección en un commit nuevo. Conserva los enlaces ya repartidos y el historial de entregas.
