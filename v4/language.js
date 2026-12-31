@@ -174,18 +174,18 @@ function tr(es) {
 }
 (() => {
   const button = document.querySelector('#language');
-  const originals = new Map(Object.entries(translations).map(([es,en])=>[en,es]));
+  const hasTranslation = text => Object.hasOwn(translations, text);
   // Capture static nodes once, before the RSVP script can add any guest text.
   const bindings = [];
   const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
-    const node=walker.currentNode, raw=node.data, en=raw.trim();
-    if(originals.has(en)) bindings.push(()=>node.data=raw.replace(en,tr(originals.get(en))));
+    const node=walker.currentNode, raw=node.data, es=raw.trim();
+    if(hasTranslation(es)) bindings.push(()=>node.data=raw.replace(es,tr(es)));
   }
   for(const el of document.querySelectorAll('[aria-label],[alt],[placeholder]')){
     for(const key of ['aria-label','alt','placeholder']){
-      const es=originals.get(el.getAttribute(key));
-      if(es) bindings.push(()=>el.setAttribute(key,tr(es)));
+      const es=el.getAttribute(key);
+      if(hasTranslation(es)) bindings.push(()=>el.setAttribute(key,tr(es)));
     }
   }
   function apply(lang){
@@ -199,8 +199,8 @@ function tr(es) {
     button.setAttribute('aria-label',button.title);
     document.dispatchEvent(new Event('invitationlanguage'));
   }
-  let lang='en';
-  try { if(localStorage.getItem('batres.language')==='es')lang='es'; } catch {}
+  let lang='es';
+  try { if(localStorage.getItem('batres.language')==='en')lang='en'; } catch {}
   apply(lang);
   button.onclick=()=>{
     lang=lang==='en'?'es':'en';
