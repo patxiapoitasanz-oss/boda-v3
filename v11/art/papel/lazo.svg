@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 490" fill="none" stroke="#163d71" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+ <g id="golondrina">
+ <path fill="#fffbef" d="M22 60C35 47 42 39 61 46Q71 50 79 46Q98 31 106 48L118 53L106 54Q103 70 79 71Q44 67 21 93Q29 73 43 61L4 69L22 60Z"/>
+ <path fill="#fffbef" d="M69 62C50 57 43 44 43 31Q43 18 27 3Q44 8 54 18Q61 11 89 6Q69 23 72 33Q75 43 84 47"/>
+ <path d="M54 18Q61 28 62 37M66 19Q61 24 61 32M76 13Q64 25 66 40M44 21Q54 30 55 42M51 23Q57 33 58 40M39 12Q46 18 50 24M48 38Q55 54 72 58M95 54Q93 61 86 63M104 49l2 5M52 56L21 66M48 63L31 81"/>
+ <circle cx="98" cy="47" fill="#163d71" r="1.5"/>
+ </g>
+ <path id="star" d="M0-12Q0 0 9 0Q0 1-1 13Q-1 1-9 0Q-1 0 0-12Z"/>
+ <g id="side">
+ <path d="M310 78C282 77 236 77 191 117C141 160 147 219 113 209C80 201 131 149 148 193C162 228 121 263 151 334Q189 436 299 447M305 84Q194 89 157 202M155 225Q128 308 190 384"/>
+ <path d="M94 174q-2 17 10 20M151 115q26-17 26-28q-6-15-23 13M104 341q11 6 22 5M186 410q17 19 29 20"/>
+ <use href="#golondrina" transform="translate(9 128) rotate(-23 60 48) scale(1.13)"/>
+ <use href="#star" transform="translate(101 265) scale(.8)"/>
+ <use href="#star" transform="translate(52 290) rotate(9) scale(1.04)"/>
+ <use href="#star" transform="translate(196 67)"/>
+ <use href="#star" transform="translate(144 366) scale(.58)"/>
+ <path d="M115 299l-6 7m0-7l7 6M66 96l6-11m-10 3l13 6M226 427l7-8m-7 0l7 7"/>
+ </g>
+ </defs>
+ <use href="#side"/><use href="#side" transform="translate(640 0) scale(-1 1)"/>
+ <g stroke="#702538" stroke-width="2.4">
+ <path d="M312 74C257 60 224 66 219 42C211 12 256 26 276 42L312 74ZM315 67C291 50 267 11 237 18Q201 26 226 55M227 53C233 40 270 49 289 59M329 76C373 59 421 72 425 40C428 8 369 22 329 67M330 67C349 59 395 31 406 41Q412 43 409 50C392 49 349 57 333 72M329 80Q356 80 385 97Q413 114 453 88Q432 86 418 72Q388 99 330 76M311 77C282 78 258 92 227 91Q203 91 199 79Q216 80 223 68Q231 80 260 77Q297 74 309 74M313 62Q322 55 329 62L331 77Q321 83 311 79Z"/>
+ <path d="M318 77l2-15M327 67l-1 8M234 80Q257 88 283 78M368 85Q398 94 415 85M294 447C284 418 312 417 321 435C331 412 351 427 346 441C343 450 332 459 321 467Q301 455 294 447ZM320 463Q313 457 311 454"/>
+ </g>
+</svg>
