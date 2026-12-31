@@ -11,7 +11,7 @@ git status -sb
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Abre [la portada local](http://127.0.0.1:8080/v4/?ensayo) para ver el vuelo o [el formulario en modo de ensayo](http://127.0.0.1:8080/v4/?ensayo#confirmar) para probar la asistencia. Comprueba que se muestra **Modo de ensayo** antes de introducir datos ficticios. En la revisión final, el botón debe decir **Terminar ensayo**. El resultado debe indicar que no se ha enviado ni guardado ninguna respuesta. Detén el servidor con Ctrl+C.
+Abre [la portada local](http://127.0.0.1:8080/v4/?ensayo) para ver el vuelo o [el formulario en modo de ensayo](http://127.0.0.1:8080/v4/?ensayo#confirmar) para probar la asistencia. Pulsa **ES** para probar en español. Comprueba que se muestra **Modo de ensayo** antes de introducir datos ficticios. En la revisión final, el botón debe decir **Terminar ensayo**. El resultado debe indicar que no se ha enviado ni guardado ninguna respuesta. Detén el servidor con Ctrl+C.
 
 El parámetro `?ensayo` solo afecta al formulario de la invitación. El juego publicado usa una clasificación compartida. Para probar partidas completas, usa el entorno local independiente del juego.
 
@@ -20,6 +20,7 @@ El parámetro `?ensayo` solo afecta al formulario de la invitación. El juego pu
 | Si quieres cambiar… | Abre | Comprueba también |
 | --- | --- | --- |
 | Entrada y enlaces compartidos | [index.html](index.html) | Redirige a `v4/` conservando los parámetros y el fragmento. Mantén `.nojekyll`. |
+| Idiomas | [language.js](v4/language.js) | Inglés inicial. El botón ES/EN guarda la elección en batres.language. Al cambiar una frase del HTML, actualiza su equivalente en el diccionario y comprueba ambos calendarios. |
 | Textos, secciones y navegación | [v4/index.html](v4/index.html) | Conserva los identificadores, enlaces internos y etiquetas accesibles. |
 | Colores, tipografía y composición | [base.css](v4/base.css), [themes/03.css](v4/themes/03.css), [fonts.css](v4/fonts.css) | El HTML activa `data-theme="03"` y `data-portada="isa"`. Las reglas específicas de esta versión están en `themes/03.css`. |
 | Menú, cuenta atrás, confirmación y regalo | [boda.js](v4/boda.js) | Revisa la versión del script en el HTML y los textos que genera. |

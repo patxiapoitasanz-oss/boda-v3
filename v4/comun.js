@@ -21,10 +21,17 @@
  }
  album.forEach((img,i)=>{
    img.setAttribute('role','button');img.tabIndex=0;
-   img.setAttribute('aria-label','Ampliar foto. '+img.alt);
+   img.setAttribute('aria-label',tr('Ampliar foto. ')+img.alt);
    img.onclick=()=>{album=[...document.querySelectorAll('.gallery-grid img')].filter(el=>el.alt);show(album.indexOf(img));viewer.showModal()};
    img.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}});
  });
+ function translateGallery(){
+   viewer.setAttribute('aria-label',tr('Parte de nuestra historia'));
+   [close,prev,next].forEach((el,i)=>el.setAttribute('aria-label',tr(['Cerrar foto','Foto anterior','Foto siguiente'][i])));
+   album.forEach(img=>img.setAttribute('aria-label',tr('Ampliar foto. ')+img.alt));
+ }
+ document.addEventListener('invitationlanguage',translateGallery);
+ translateGallery();
  close.onclick=()=>viewer.close();
  viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
  next.onclick=()=>show(pos+1);prev.onclick=()=>show(pos-1);

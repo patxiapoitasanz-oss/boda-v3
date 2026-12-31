@@ -5,7 +5,7 @@ const navigation = document.querySelector("#navegacion");
 function showMenu(open) {
   navigation.classList.toggle("is-open", open);
   menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+  menuToggle.setAttribute("aria-label", open ? tr("Cerrar menú") : tr("Abrir menú"));
 }
 
 menuToggle.addEventListener("click", () => {
@@ -157,8 +157,8 @@ function renderRsvp() {
   const shownStep = reviewing && declined ? 2 : step;
   const total = declined ? 2 : 3;
 
-  document.querySelector("#step-count").textContent = `Paso ${shownStep} de ${total}`;
-  stepTitle.textContent = reviewing ? "Revisa tu respuesta" : step === 2 ? "Transporte y menú" : "Tu asistencia";
+  document.querySelector("#step-count").textContent = document.documentElement.lang==="en" ? `Step ${shownStep} of ${total}` : `Paso ${shownStep} de ${total}`;
+  stepTitle.textContent = reviewing ? tr("Revisa tu respuesta") : step === 2 ? tr("Transporte y menú") : tr("Tu asistencia");
   progressTrack.style.setProperty("--step-progress", (shownStep / total * 100) + "%");
   progressTrack.style.setProperty("--step-total", total);
   attendanceStep.hidden = step !== 1;
@@ -177,7 +177,7 @@ function renderRsvp() {
     person.hidden = !active;
     person.disabled = !active;
     const name = (prefix ? fields.acompanante.value : fields.nombre.value).trim();
-    person.querySelector("legend").textContent = name || (prefix ? "Tu acompañante" : "Tus preferencias");
+    person.querySelector("legend").textContent = name || (prefix ? tr("Tu acompañante") : tr("Tus preferencias"));
     const hour = person.querySelector("[data-return-time]");
     hour.hidden = hour.disabled = fields[prefix + "necesita_vuelta"].value !== "si";
   }
@@ -190,7 +190,7 @@ function renderRsvp() {
   back.hidden = step === 1;
   back.disabled = sending;
   submit.disabled = sending;
-  submit.textContent = sending ? "Enviando…" : reviewing ? "Enviar respuesta" : step === 2 || declined ? "Revisar respuesta" : "Continuar";
+  submit.textContent = sending ? tr("Enviando…") : reviewing ? tr("Enviar respuesta") : step === 2 || declined ? tr("Revisar respuesta") : tr("Continuar");
 }
 
 function setFieldError(name, message) {
@@ -205,10 +205,10 @@ function setFieldError(name, message) {
 
 function validateAttendance() {
   const errors = {
-    nombre: fields.nombre.value.trim().length < 2 ? "Escribe tu nombre y apellidos." : "",
-    asistencia: fields.asistencia.value ? "" : "Elige si podrás venir.",
+    nombre: fields.nombre.value.trim().length < 2 ? tr("Escribe tu nombre y apellidos.") : "",
+    asistencia: fields.asistencia.value ? "" : tr("Elige si podrás venir."),
     acompanante: fields.asistencia.value === "si" && fields.con_acompanante.checked &&
-      fields.acompanante.value.trim().length < 2 ? "Escribe el nombre y apellidos de tu acompañante." : "",
+      fields.acompanante.value.trim().length < 2 ? tr("Escribe el nombre y apellidos de tu acompañante.") : "",
   };
   for (const [name, message] of Object.entries(errors)) setFieldError(name, message);
   const first = Object.keys(errors).find((name) => errors[name]);
@@ -271,12 +271,12 @@ function fillReceipt(receipt, response, reviewing = false) {
     guest.textContent = prefix ? response.acompanante : response.nombre;
     const trips = document.createElement("dd");
     if (response.asistencia) {
-      const outward = response[prefix + "bus_ida"] ? "Ida desde Atocha a las 11:45" : "Ida por cuenta propia";
+      const outward = response[prefix + "bus_ida"] ? tr("Ida desde Atocha a las 11:45") : tr("Ida por cuenta propia");
       const hour = response[prefix + "bus_vuelta"];
-      const returnTrip = hour ? "Vuelta en autobús a las " + hour : "Vuelta por cuenta propia";
+      const returnTrip = hour ? tr("Vuelta en autobús a las ") + hour : tr("Vuelta por cuenta propia");
       if (reviewing) {
         const allergies = response[prefix + "alergias"];
-        for (const line of [outward, returnTrip, allergies && "Alergias o intolerancias · " + allergies].filter(Boolean)) {
+        for (const line of [outward, returnTrip, allergies && tr("Alergias o intolerancias · ") + allergies].filter(Boolean)) {
           const item = document.createElement("span");
           item.textContent = line;
           trips.append(item);
@@ -285,7 +285,7 @@ function fillReceipt(receipt, response, reviewing = false) {
         trips.textContent = outward + " · " + returnTrip;
       }
     } else {
-      trips.textContent = "No podré asistir";
+      trips.textContent = tr("No podré asistir");
     }
     row.append(guest, trips);
     receipt.append(row);
@@ -297,19 +297,21 @@ function showReview() {
   fillReceipt(document.querySelector("#rsvp-review"), response, true);
   const message = document.querySelector("#rsvp-review-message");
   message.hidden = !response.comentarios;
-  message.textContent = response.comentarios ? "Tu mensaje · " + response.comentarios : "";
+  message.textContent = response.comentarios ? tr("Tu mensaje · ") + response.comentarios : "";
 }
 
+let lastReceipt;
 function showReceipt(response) {
+  lastReceipt=response;
   document.querySelector("#rsvp-success-copy").textContent = response.asistencia
-    ? "Hemos guardado tu confirmación. ¡Nos vemos en el castillo!"
-    : "Hemos guardado tu respuesta. Te echaremos de menos ese día.";
+    ? tr("Hemos guardado tu confirmación. ¡Nos vemos en el castillo!")
+    : tr("Hemos guardado tu respuesta. Te echaremos de menos ese día.");
   const receipt = document.querySelector("#rsvp-receipt");
   receipt.hidden = !response.asistencia;
   if (response.asistencia) fillReceipt(receipt, response);
   form.hidden = true;
   success.hidden = false;
-  success.focus();
+  if(document.activeElement?.id!=="language")success.focus();
 }
 
 async function cifrarRespuesta(respuesta,publica){
@@ -355,7 +357,7 @@ form.addEventListener("submit", async (event) => {
 
   const { receptor, publica } = window.BODA_CONFIG ?? {};
   if (!receptor || !publica) {
-    showSendError("Ahora mismo no se puede enviar la respuesta.");
+    showSendError(tr("Ahora mismo no se puede enviar la respuesta."));
     return;
   }
 
@@ -380,7 +382,7 @@ form.addEventListener("submit", async (event) => {
     showReceipt(respuesta);
     submission = undefined;
   } catch {
-    showSendError("No hemos podido confirmar el envío. Tus datos siguen aquí. Puedes volver a intentarlo.");
+    showSendError(tr("No hemos podido confirmar el envío. Tus datos siguen aquí. Puedes volver a intentarlo."));
   } finally {
     sending = false;
     form.removeAttribute("aria-busy");
@@ -390,6 +392,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 document.querySelector("#nueva-confirmacion").addEventListener("click", () => {
+  lastReceipt=undefined;
   form.reset();
   step = 1;
   success.hidden = true;
@@ -400,6 +403,14 @@ document.querySelector("#nueva-confirmacion").addEventListener("click", () => {
 
 renderRsvp();
 
+document.addEventListener("invitationlanguage",()=>{
+  menuToggle.setAttribute("aria-label",tr(menuToggle.getAttribute("aria-expanded")==="true"?"Cerrar menú":"Abrir menú"));
+  renderRsvp();
+  if(!success.hidden && lastReceipt)showReceipt(lastReceipt);
+  if(form.querySelector('[aria-invalid="true"]'))validateAttendance();
+  if(!errorBox.hidden)errorBox.textContent=tr("No hemos podido confirmar el envío. Tus datos siguen aquí. Puedes volver a intentarlo.");
+});
+
 function prepareIbanCopy() {
   const button = document.querySelector("[data-iban-copy]");
   const number = document.querySelector("[data-iban-number]");
@@ -407,7 +418,7 @@ function prepareIbanCopy() {
 
   const label = button.querySelector("span");
   const feedback = document.querySelector(".iban-feedback");
-  const initialLabel = label.textContent;
+  document.addEventListener("invitationlanguage",()=>{ label.textContent=tr("Copiar IBAN"); feedback.textContent=""; });
   let reset;
   let copying = false;
 
@@ -449,17 +460,17 @@ function prepareIbanCopy() {
 
     if (!copied) copied = copyWithSelection(value);
     button.toggleAttribute("data-copied", copied);
-    label.textContent = copied ? "Copiado" : initialLabel;
+    label.textContent = copied ? tr("Copiado") : tr("Copiar IBAN");
     feedback.classList.toggle("sr-only", copied);
     feedback.textContent = copied
-      ? "Número de cuenta copiado."
-      : "Selecciona el IBAN y cópialo manualmente.";
+      ? tr("Número de cuenta copiado.")
+      : tr("Selecciona el IBAN y cópialo manualmente.");
     copying = false;
 
     if (copied) {
       reset = setTimeout(() => {
         button.removeAttribute("data-copied");
-        label.textContent = initialLabel;
+        label.textContent = tr("Copiar IBAN");
         feedback.textContent = "";
       }, 2400);
     }
