@@ -52,7 +52,12 @@ globalThis.RamoSound=read=>{
             .then(buf=>ac.decodeAudioData(buf)).then(track=>{clips[key]=track})
             .catch(()=>direct(key)).then(()=>{
               if(key==='music')start();
-              if(key===read().speech?.key)syncSpeech()
+              const {speech,clock,mode}=read();
+              if(key!==speech?.key)return;
+              // La primera descarga puede acabar con la cuenta atrás ya en marcha.
+              // Aprovecha el margen del bocadillo para conservar el suspiro inicial.
+              if(key==='divertido'&&mode==='count'&&!muted)speech.at=Math.min(clock,-800);
+              syncSpeech()
             })
         }
       }catch{

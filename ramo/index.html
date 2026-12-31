@@ -14,9 +14,9 @@
   <script defer src="src/rules.js?v=5"></script>
   <script defer src="src/board.js?v=5"></script>
   <script defer src="src/draw.js?v=9"></script>
-  <script defer src="src/audio.js?v=9"></script>
+  <script defer src="src/audio.js?v=10"></script>
   <script defer src="src/share.js?v=8"></script>
-  <script defer src="src/game.js?v=9"></script>
+  <script defer src="src/game.js?v=10"></script>
 </head>
 <body data-mode="home">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -42,7 +42,7 @@
     </div>
     <form id="intro">
       <label class="name"><svg><use href="#person"/></svg><input id="alias" maxlength="18" placeholder="Tu apodo público" autocomplete="nickname" aria-label="Tu nombre o apodo. Tu apodo y tu récord serán públicos." required pattern=".*\S.*"></label>
-      <button class="btn main" id="start" type="submit"><svg><use href="#play"/></svg>Jugar</button>
+      <button class="btn main" id="start" type="submit" disabled><svg><use href="#play"/></svg>Jugar</button>
       <button type="button" class="btn rank" id="leaders"><span class="sprite s8"></span>Top 5 de la boda</button>
       <output id="message" aria-live="polite"></output>
     </form>

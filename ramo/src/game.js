@@ -478,6 +478,7 @@ window.addEventListener('resize',()=>{art.size();art.paint(s,ending)});
 window.addEventListener('hashchange',route);
 $('boda').href=RAMO_CONFIG.invitation;
 $('intro').onsubmit=e=>{e.preventDefault();begin()};
+$('start').disabled=false;
 $('alias').value=board.get('alias')||'';
 $('alias').addEventListener('click',sound.unlock);
 $('alias').addEventListener('keydown',sound.unlock);
