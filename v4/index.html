@@ -21,14 +21,14 @@
   <title>Isabel &amp; Patxi · 15 de mayo de 2027</title>
   <link rel="icon" href="assets/monograma.png" type="image/png">
 
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="themes/03.css?v=lang1"><link rel="canonical" href="https://patxiapoitasanz-oss.github.io/boda-v3/v4/"><meta property="og:url" content="https://patxiapoitasanz-oss.github.io/boda-v3/v4/"></head>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="themes/03.css?v=papel2"><link rel="canonical" href="https://patxiapoitasanz-oss.github.io/boda-v3/v4/"><meta property="og:url" content="https://patxiapoitasanz-oss.github.io/boda-v3/v4/"></head>
 <body>
 
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="header">
     <div class="header-inner">
       <a class="brand-home" href="#inicio" aria-label="I&amp;P, Isabel y Patxi, inicio"><span class="plane-paper"><img src="assets/avion.webp?v=2" width="1152" height="883" fetchpriority="high" alt=""></span>I&amp;P</a>
-      <nav class="navigation" id="navegacion" aria-label="Navegación principal"><a href="#castillo">El castillo</a><a href="#celebracion">El programa</a><a href="#como-llegar">Cómo llegar</a><a href="#preguntas">Preguntas frecuentes</a><a href="#galeria">Parte de nuestra historia</a><a href="#regalo">Regalo</a><a href="#contacto">Contacto</a></nav>
+      <nav class="navigation" id="navegacion" aria-label="Navegación principal"><a href="#castillo">El castillo</a><a href="#celebracion">El programa</a><a href="#como-llegar">Cómo llegar</a><a href="#preguntas">Preguntas frecuentes</a><a href="#galeria">Parte de nuestra historia</a><a class="nav-game" href="../ramo/">Juego del ramo</a><a href="#regalo">Regalo</a><a href="#contacto">Contacto</a></nav>
       <a class="nav-rsvp" href="#confirmar">Confirmar asistencia</a>
       <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navegacion">
         <span></span><span></span>
@@ -49,7 +49,7 @@
             <div><dt>Ceremonia</dt><dd><time datetime="2027-05-15T12:45:00+02:00">12:45</time></dd></div>
           </dl>
         </div>
-        
+        <a class="button cover-rsvp" href="#confirmar">Confirmar asistencia</a>
       </div>
       <div class="hero-tools">
         <a href="isabel-y-patxi.ics" download="">
@@ -114,7 +114,7 @@
                 
                 <p><time datetime="2027-05-15T11:45:00+02:00">11:45</time> <span>Autobús de ida</span></p>
               <svg class="bend" aria-hidden="true" viewBox="0 0 140 85" preserveAspectRatio="none"><path d="M3 3C92 4 149 31 122 82" vector-effect="non-scaling-stroke"></path></svg></li>
-              <li class="programme-stop"><img class="" width="144" height="108" loading="lazy" src="art/tinta/ceremonia.svg" alt="">
+              <li class="programme-stop programme-main"><img class="" width="144" height="108" loading="lazy" src="art/tinta/ceremonia.svg" alt="">
                 
                 <p><time datetime="2027-05-15T12:45:00+02:00">12:45</time> <span>Ceremonia</span></p>
               <svg class="bend" aria-hidden="true" viewBox="0 0 140 85" preserveAspectRatio="none"><path d="M3 3C92 4 149 31 122 82" vector-effect="non-scaling-stroke"></path></svg></li>
@@ -173,7 +173,7 @@
               <div class="step-track" aria-hidden="true"><span></span></div>
               <h3 id="step-title" tabindex="-1" aria-describedby="step-count">Tu asistencia</h3>
             </div>
-            <p class="field-help">Solo Isabel y Patxi podrán consultar tu respuesta para organizar la boda. Indica únicamente las necesidades de menú que quieras compartir.</p>
+            <p class="field-help" id="privacy-note">Solo Isabel y Patxi podrán consultar tu respuesta para organizar la boda. Indica únicamente las necesidades de menú que quieras compartir.</p>
             <fieldset id="step-attendance" class="form-section">
               <legend class="sr-only">Datos de asistencia</legend>
               <div class="field">
@@ -231,13 +231,20 @@
               <fieldset class="person-travel form-section" data-person="acompanante_">
                 <legend>Tu acompañante</legend>
                 <fieldset class="choice-field">
+                  <legend>¿Usará los mismos autobuses que tú?</legend>
+                  <div class="choices">
+                    <label><input type="radio" name="acompanante_mismos_autobuses" value="si" required="">Sí, los mismos</label>
+                    <label><input type="radio" name="acompanante_mismos_autobuses" value="no" required="">No, otros</label>
+                  </div>
+                </fieldset>
+                <fieldset class="choice-field" data-guest-bus="" hidden="" disabled="">
                   <legend>¿Necesita autobús de ida desde Atocha a las 11:45?</legend>
                   <div class="choices">
                     <label><input type="radio" name="acompanante_bus_ida" value="si" required="">Sí</label>
                     <label><input type="radio" name="acompanante_bus_ida" value="no" required="">No</label>
                   </div>
                 </fieldset>
-                <fieldset class="choice-field">
+                <fieldset class="choice-field" data-guest-bus="" hidden="" disabled="">
                   <legend>¿Necesita autobús de vuelta?</legend>
                   <div class="choices">
                     <label><input type="radio" name="acompanante_necesita_vuelta" value="si" required="">Sí</label>
@@ -258,8 +265,10 @@
               </fieldset>
             </fieldset>
             <div class="field" id="final-fields" hidden="">
-              <label for="comentarios">¿Quieres dejarnos un mensaje? <span>(opcional)</span></label>
-              <textarea id="comentarios" name="comentarios" rows="2" maxlength="1000"></textarea>
+              <details class="message-field" id="message-field">
+                <summary><span id="comentarios-label">¿Quieres dejarnos un mensaje? <span>(opcional)</span></span><span class="disclosure-icon" aria-hidden="true"></span></summary>
+                <textarea id="comentarios" name="comentarios" rows="3" maxlength="1000" aria-labelledby="comentarios-label"></textarea>
+              </details>
             </div>
             <section id="step-review" aria-label="Resumen de tu respuesta" hidden="">
               <dl class="receipt" id="rsvp-review"></dl>
@@ -274,7 +283,7 @@
             <noscript><p>Para responder, activa JavaScript o <a href="#contacto">llámanos por teléfono</a>.</p></noscript>
           </form>
           <div class="rsvp-success" id="rsvp-success" tabindex="-1" hidden="">
-            <p class="success-mark" aria-hidden="true">✓</p>
+            <p class="success-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M9 26Q15 30 20 38Q27 20 41 9"/></svg></p>
             <h3>¡Gracias por responder!</h3>
             <p id="rsvp-success-copy"></p>
             <dl id="rsvp-receipt" class="receipt" hidden=""></dl>
@@ -325,9 +334,10 @@
         <img data-reveal="" src="assets/fotos/portada-beso-sm.webp" srcset="assets/fotos/portada-beso-sm.webp 570w, assets/fotos/portada-beso.webp 1000w" sizes="(max-width:680px) 45vw, 240px" alt="Isabel besa a Patxi entre las flores" width="570" height="760" loading="lazy">
         <img data-reveal="" src="assets/fotos/atardecer-sm.webp" srcset="assets/fotos/atardecer-sm.webp 570w, assets/fotos/atardecer.webp 1200w" sizes="(max-width:680px) 45vw, 240px" alt="Isabel y Patxi junto al agua al atardecer" width="570" height="760" loading="lazy">
       <img class="cover-print" src="assets/fotos/portada-foto8.webp" srcset="assets/fotos/portada-foto8-sm.webp 600w, assets/fotos/portada-foto8.webp 1000w" sizes="(max-width:680px) 45vw, 240px" alt="Isabel y Patxi se miran y sonríen delante de un neón, en blanco y negro" width="1000" height="667" hidden="" loading="lazy"><img class="cover-strip" src="assets/fotos/fotomaton.webp" width="571" height="1330" srcset="assets/fotos/fotomaton-280.webp 280w, assets/fotos/fotomaton.webp 571w" sizes="(max-width:680px) 45vw, 240px" alt="Tira de fotomatón con Isabel enseñando su anillo junto a Patxi" hidden="" loading="lazy"></div>
-      <div id="juego-ramo" style="text-align:center;margin:clamp(34px,5vw,68px) auto 0">
-        <p style="font:400 clamp(34px,3.8vw,52px)/1.12 var(--display);margin:0 0 16px">¿Quién se lleva el ramo?</p>
-        <a class="button" href="../ramo/" style="display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 25px;text-decoration:none;font-weight:600">Jugar ahora <span aria-hidden="true">→</span></a>
+      <div id="juego-ramo">
+        <img class="game-title" src="../ramo/assets/title.webp" width="1012" height="518" alt="" loading="lazy">
+        <p class="game-question">¿Quién se lleva el ramo?</p>
+        <a class="button game-link" href="../ramo/">Jugar ahora</a>
       </div>
     </section>
 
@@ -355,7 +365,7 @@
     </section></div>
   </main>
 
-  <div class="farewell"><p class="footer-farewell">¡Qué ganas de celebrarlo con vosotros!</p><a class="signed" href="#inicio" aria-label="Isabel &amp; Patxi, volver al inicio">Isabel <span><em>&amp;</em> Patxi</span></a><p class="footer-date"><time datetime="2027-05-15">15 de mayo 2027</time></p></div><footer class="footer" id="contacto">
+  <footer class="footer" id="contacto">
     <div class="wrap footer-inner">
       <div>
         <h2>Contacto</h2>
@@ -370,7 +380,16 @@
         <p class="footer-names sr-only">Isabel Vegas Villalmanzo &amp; Patxi Apoita Sanz</p>
       </div>
     </div>
-  </footer><dialog id="vuelo-isa" aria-label="Vuelo de Isabel y Patxi"><div class="sky" aria-hidden="true"><svg class="contrail" xmlns="http://www.w3.org/2000/svg"><defs>
+  </footer>
+
+  <div class="farewell">
+    <p class="footer-farewell">¡Qué ganas de celebrarlo con vosotros!</p>
+    <div class="farewell-heart">
+      <svg viewBox="0 0 400 330" aria-hidden="true"><path d="M-34 292C50 330 140 332 200 288C118 232 26 180 26 98C26 42 72 14 116 14C158 14 188 40 200 74C212 40 242 14 284 14C328 14 374 42 374 98C374 180 282 232 200 288C246 322 306 322 366 286"></path></svg>
+      <div><a class="signed" href="#inicio" aria-label="Isabel &amp; Patxi, volver al inicio">Isabel <span><em>&amp;</em> Patxi</span></a><p class="footer-date"><time datetime="2027-05-15">15 de mayo 2027</time></p></div>
+    </div>
+  </div>
+<dialog id="vuelo-isa" aria-label="Vuelo de Isabel y Patxi"><div class="sky" aria-hidden="true"><svg class="contrail" xmlns="http://www.w3.org/2000/svg"><defs>
 <clipPath id="silueta-avion" clipPathUnits="objectBoundingBox">
   <!-- Contorno en las coordenadas del dibujo original, 1152 × 883. -->
   <path transform="scale(.000868056 .001132503)" d="
@@ -395,4 +414,4 @@
 </clipPath>
 <mask id="humo" maskUnits="userSpaceOnUse"><path id="tramo" fill="none" stroke="white" stroke-width="8"></path></mask></defs><path id="corazon" mask="url(#humo)"></path></svg><div class="aeroplane"><img src="assets/avion.webp?v=2" width="1152" height="883" fetchpriority="high" alt=""></div><div class="tow"><div class="signed">Isabel <span><em>&amp;</em> Patxi</span></div><div class="locket"><div class="portrait-window"><img class="photobooth" src="assets/fotos/fotomaton.webp" width="571" height="1330" alt="Isabel enseña su anillo junto a Patxi en el fotomatón"></div><img class="ribbon" src="art/papel/lazo.svg" width="640" height="490" alt=""></div><span class="hero-lettering" role="img" aria-label="Nos casamos"></span></div></div><button type="button" autofocus="">Saltar entrada</button></dialog>
 
-<script src="language.js?v=es1"></script><script src="config.js?v=final2"></script><script src="themes/03.js"></script><script src="ensayo.js?v=lang1"></script><script src="boda.js?v=lang1"></script><script src="comun.js?v=lang1"></script><script src="themes/vuelo-03.js?v=avion2"></script></body></html>
+<script src="language.js?v=movil1"></script><script src="config.js?v=final2"></script><script src="themes/03.js"></script><script src="ensayo.js?v=lang1"></script><script src="boda.js?v=movil1"></script><script src="comun.js?v=lang1"></script><script src="themes/vuelo-03.js?v=avion2"></script><script src="themes/ruta-03.js?v=papel2"></script></body></html>

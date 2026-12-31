@@ -59,6 +59,14 @@ window.addEventListener("resize", updateNavigation);
 window.addEventListener("pageshow", updateNavigation);
 updateNavigation();
 
+// En móvil, la cabecera cede el enlace de asistencia mientras se ve el botón de la portada.
+const coverRsvp = document.querySelector(".cover-rsvp");
+if (coverRsvp && "IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => header.classList.toggle("at-cover", entry.isIntersecting), {
+    rootMargin: "-60px 0px 0px",
+  }).observe(coverRsvp);
+}
+
 const countdown = document.querySelector("#cuenta");
 const countdownFallback = document.querySelector("#cuenta-fallback");
 const ceremony = Date.parse(document.querySelector(".hero-details time").dateTime);
@@ -178,10 +186,13 @@ function renderRsvp() {
     person.disabled = !active;
     const name = (prefix ? fields.acompanante.value : fields.nombre.value).trim();
     person.querySelector("legend").textContent = name || (prefix ? tr("Tu acompañante") : tr("Tus preferencias"));
+    const ownBuses = !prefix || fields.acompanante_mismos_autobuses.value === "no";
+    for (const question of person.querySelectorAll("[data-guest-bus]")) question.hidden = question.disabled = !ownBuses;
     const hour = person.querySelector("[data-return-time]");
-    hour.hidden = hour.disabled = fields[prefix + "necesita_vuelta"].value !== "si";
+    hour.hidden = hour.disabled = !ownBuses || fields[prefix + "necesita_vuelta"].value !== "si";
   }
 
+  document.querySelector("#privacy-note").hidden = step !== 1;
   const showComments = step === 2 || (step === 1 && declined);
   document.querySelector("#final-fields").hidden = !showComments;
   fields.comentarios.disabled = sending || !showComments;
@@ -225,7 +236,7 @@ form.addEventListener("input", (event) => {
   errorBox.hidden = formContact.hidden = true;
 });
 form.addEventListener("change", (event) => {
-  if (event.target.name.endsWith("necesita_vuelta")) renderRsvp();
+  if (event.target.name.endsWith("necesita_vuelta") || event.target.name === "acompanante_mismos_autobuses") renderRsvp();
   if (["asistencia", "con_acompanante"].includes(event.target.name)) {
     setFieldError("acompanante", "");
     renderRsvp();
@@ -249,15 +260,18 @@ back.addEventListener("click", () => goToStep(step === 3 && fields.asistencia.va
 function responseFromForm() {
   const attending = fields.asistencia.value === "si";
   const withGuest = attending && fields.con_acompanante.checked;
+  const busIda = attending && fields.bus_ida.value === "si";
+  const busVuelta = attending && fields.necesita_vuelta.value === "si" ? fields.bus_vuelta.value : null;
+  const sameBuses = withGuest && fields.acompanante_mismos_autobuses.value === "si";
   return {
     nombre: fields.nombre.value.trim(),
     asistencia: attending,
     acompanante: withGuest ? fields.acompanante.value.trim() : null,
-    bus_ida: attending && fields.bus_ida.value === "si",
-    bus_vuelta: attending && fields.necesita_vuelta.value === "si" ? fields.bus_vuelta.value : null,
+    bus_ida: busIda,
+    bus_vuelta: busVuelta,
     alergias: attending ? fields.alergias.value.trim() || null : null,
-    acompanante_bus_ida: withGuest ? fields.acompanante_bus_ida.value === "si" : null,
-    acompanante_bus_vuelta: withGuest && fields.acompanante_necesita_vuelta.value === "si" ? fields.acompanante_bus_vuelta.value : null,
+    acompanante_bus_ida: sameBuses ? busIda : withGuest ? fields.acompanante_bus_ida.value === "si" : null,
+    acompanante_bus_vuelta: sameBuses ? busVuelta : withGuest && fields.acompanante_necesita_vuelta.value === "si" ? fields.acompanante_bus_vuelta.value : null,
     acompanante_alergias: withGuest ? fields.acompanante_alergias.value.trim() || null : null,
     comentarios: fields.comentarios.value.trim() || null,
   };
@@ -394,6 +408,7 @@ form.addEventListener("submit", async (event) => {
 document.querySelector("#nueva-confirmacion").addEventListener("click", () => {
   lastReceipt=undefined;
   form.reset();
+  document.querySelector("#message-field").open = false;
   step = 1;
   success.hidden = true;
   form.hidden = false;
