@@ -1,8 +1,9 @@
 'use strict';
 globalThis.RamoBoard=(()=>{
   const conf=window.RAMO_CONFIG;
-  const local=location.protocol!=='file:'&&!conf.scoreUrl&&!conf.supabaseUrl;
-  const api=conf.scoreUrl?conf.scoreUrl+'/rpc/':conf.supabaseUrl?conf.supabaseUrl+'/rest/v1/rpc/':local?'/rpc/':'';
+  const practiceOnly=location.protocol==='file:'||!!conf.practiceOnly;
+  const local=!practiceOnly&&!conf.scoreUrl&&!conf.supabaseUrl;
+  const api=practiceOnly?'':conf.scoreUrl?conf.scoreUrl+'/rpc/':conf.supabaseUrl?conf.supabaseUrl+'/rest/v1/rpc/':'/rpc/';
   const fallback=new Map();
   function get(k){
     try{return localStorage.getItem('ramo.v1.'+k)??fallback.get(k)}
@@ -20,17 +21,18 @@ globalThis.RamoBoard=(()=>{
     const tag='id.'+name.trim().normalize('NFC').toLowerCase();
     let value=get(tag);if(!value){value=id();put(tag,value)}return value;
   }
-  function practice(name,score){
+  function practice(name,score,character){
     const who=key(name);
     let rows=[];
     try{rows=JSON.parse(get('practice5')||'[]');if(!Array.isArray(rows))rows=[]}catch{}
     if(score!==undefined){
       let row=rows.find(r=>r.id===who);
-      if(!row)rows.push({name,id:who,score});
-      else row.score=Math.max(row.score,score);
+      // Igual que en el marcador compartido, un empate conserva la primera marca.
+      if(!row)rows.push({name,id:who,score,character});
+      else if(score>row.score)Object.assign(row,{name,score,character});
       rows.sort((a,b)=>b.score-a.score);put('practice5',JSON.stringify(rows))
     }
-    rows=rows.map((r,i)=>({name:r.name,score:r.score,pos:i+1,me:r.id===who}));
+    rows=rows.map((r,i)=>({name:r.name,score:r.score,character:r.character,pos:i+1,me:r.id===who}));
     const mine=rows.find(r=>r.me);
     return {list:rows.slice(0,5),mine,ahead:mine?rows[mine.pos-2]:null,total:rows.length,offline:true};
   }
@@ -45,19 +47,21 @@ globalThis.RamoBoard=(()=>{
       return await response.json()
     }finally{clearTimeout(timer)}
   }
-  async function begin(name){
+  async function begin(name,character){
     put('alias',name);
     try{
-      const session=await rpc('inicio',{jugador:key(name),apodo:name},3000);
+      const session=await rpc('inicio',{jugador:key(name),apodo:name,personaje:character},3000);
       if(!Number.isSafeInteger(session.seed)||session.version!=null&&session.version!==RamoRules.VERSION)throw Error('versión');
+      // Un marcador clásico no sabe reproducir los turnos adicionales.
+      if(character==='guillermo'&&!session.cuervo)return {offline:true,classic:true,seed:session.seed};
       return session
     }
     catch{return {offline:true,seed:1+crypto.getRandomValues(new Uint32Array(1))[0]%2147483646}}
   }
   async function submit(name,session,state){
-    if(session.offline)return practice(name,state.score);
+    if(session.offline)return practice(name,state.score,state.character.id);
     const params={jugador:key(name),turno:session.ticket,ruta:state.history};
-    const board=await rpc('fin',params);
+    const board=await rpc(state.cuervo?'fin_cuervo':'fin',params);
     if(board.score!==state.score)throw Error('datos');
     return board
   }
@@ -66,6 +70,6 @@ globalThis.RamoBoard=(()=>{
     try{return await rpc('tabla',{jugador:name?key(name):null})}
     catch{return {...practice(name),unavailable:true}}
   }
-  return {get,put,begin,submit,board,practice,local,
+  return {get,put,begin,submit,board,practice,local,practiceOnly,
     manage:(clave,accion='listar',fila=null)=>rpc('gestion',{clave,accion,fila})};
 })();

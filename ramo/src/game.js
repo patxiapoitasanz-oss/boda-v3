@@ -8,11 +8,26 @@ const touch=matchMedia('(pointer:coarse)').matches;
 const controlHint=touch?'Desliza el dedo para moverte.':'Mueve el ratón o usa ← → o A y D.';
 const launchParams=new URLSearchParams(location.search);
 const test=board.local&&launchParams.has('prueba');
+let selected=RamoCharacters.find(launchParams.get('personaje')||board.get('personaje')||RAMO_CONFIG.defaultCharacter);
 let mode='home',s=null,name='',session,next,phaseBefore,ending=0,count=0,last=0;
 let saved,showId=0,dialog='',previousFocus,adminKey,forced=false;
 const keys=new Set();
 let pointerId,goal=null,previousDir=0,changed=-5000,announce=0;
-const sound=RamoSound(()=>({mode,time:s?.t||0,clock:(s?.t||0)-count,speech:s?.speech}));
+const sound=RamoSound(()=>{
+  const player=s?.character||selected;
+  const vincent=player.id==='vincent';
+  return {mode,time:s?.t||0,clock:vincent&&mode==='over'?ending:(s?.t||0)-count,
+    speech:s?.speech,voices:player.voices,vincent}
+});
+RamoCharacters.selector(selected,player=>{
+  selected=player;
+  board.put('personaje',selected.id);
+  if(launchParams.has('personaje')){
+    const url=new URL(location.href);
+    url.searchParams.set('personaje',selected.id);
+    history.replaceState(null,'',url)
+  }
+});
 function inputClear(){
   keys.clear();goal=null;pointerId=null;previousDir=0;
 }
@@ -59,16 +74,26 @@ function action(text,fn,style='btn main'){
 }
 function home(){
   sound.stop();s=null;ending=0;setMode('home');closePanel();art.paint(null);
+  $('power-status').textContent='';
   $('start').disabled=false;$('message').textContent='';$('notice').hidden=true;
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 }
 function help(){
-  panel('help','Cómo jugar','<p>'+controlHint+'<br>Atrapa los ramos antes de que caigan. Si fallas, pierdes una de tus tres vidas.</p>'+
+  const profile=selected.name+(selected.profile?' · '+selected.profile:'');
+  const cuervo=selected.id==='guillermo';
+  const simulation=cuervo?
+    '<div class="sim-help"><strong>Esquiva las marcas rojas</strong>'+
+    '<div class="line"><span class="sprite a8"></span>Dani lanza albóndigas.</div>'+
+    '<div class="line"><span class="sprite a9"></span>JR lanza Phoskitos.</div>'+
+    '<div class="line"><span class="sprite a10"></span>El logo de Quiksilver sale de la cabeza de SeisDedos.</div>'+
+    '<p>Salen por turnos. Cada golpe te quita una vida, incluso con agua. Con la última te conviertes en <b>Super Cringermo</b>.</p></div>':'';
+  panel('help','Cómo jugar','<p class="profile">'+profile+'</p><p>'+controlHint+'<br>Atrapa los ramos antes de que caigan. Si fallas, pierdes una de tus tres vidas.</p>'+
+    simulation+
     '<div class="line trio"><span class="sprite s0"></span><span class="sprite s1"></span><span class="sprite s2"></span>100, 250 y 500 puntos</div>'+
-    ['Rosquilla · Puntos dobles 5 s','Cerveza · Controles invertidos 4 s','Tacón · Tropiezo de 1 s','Yogourt · Recupera una vida','Agua · Inmunidad 5 s'].map((v,i)=>'<div class="line"><span class="sprite s'+(3+i)+'"></span>'+v+'</div>').join('')+
+    ['Rosquilla · Puntos dobles 5 s','Cerveza · Controles invertidos 4 s','Tacón · Tropiezo de 1 s',selected.item+' · Recupera una vida',cuervo?'Agua · 5 s sin fallos de ramo, tropiezos ni controles invertidos':'Agua · Inmunidad 5 s'].map((v,i)=>'<div class="line"><span class="sprite s'+(3+i)+'"></span>'+v+'</div>').join('')+
     '<p class="note">Apunta al centro para sumar 50 puntos extra. Tres perfectos seguidos dan otros 300. Las rachas de 5, 10, 20 y 30 ramos multiplican por 2, 3, 4 y 5.</p>'+
     '<p class="note">Si salen dos objetos a la vez, elige uno. El dorado vale más, pero es más difícil. Con viento o rebote, sigue la marca del suelo.</p>'+
-    '<p class="note">Tu apodo y tu récord se verán en la clasificación.</p>');
+    '<p class="note">'+(board.practiceOnly?'Tu récord se guarda solo en este navegador.':'La clasificación muestra tu apodo, tu récord y el personaje con el que lo conseguiste.')+'</p>');
   action('¡Entendido!',closePanel)
 }
 function paintBoard(data,container){
@@ -78,9 +103,9 @@ function paintBoard(data,container){
   const list=document.createElement('div');list.className='scores';container.append(list);
   for(const entry of data.list){
     const row=document.createElement('div');row.className='row'+(entry.me?' me':'');
-    for(const [tag,value] of [['b',entry.pos],['span',entry.name],['strong',money(entry.score)]]){
-      const el=document.createElement(tag);el.textContent=value;row.append(el)
-    }
+    const pos=document.createElement('b'),name=document.createElement('span'),score=document.createElement('strong');
+    pos.textContent=entry.pos;name.textContent=entry.name;score.textContent=money(entry.score);
+    row.append(pos,RamoCharacters.badge(entry.character),name,score);
     list.append(row)
   }
   function note(text){const p=document.createElement('p');p.className='note';p.textContent=text;container.append(p)}
@@ -103,7 +128,8 @@ async function ranking(view=false){
   const id=panel(view?'projection':'ranking',view?'¡A por el ramo!':'Clasificación','<h3><span class="sprite s8"></span>Top 5 de la boda</h3><div id="rows" aria-live="polite">Cargando…</div>',!view);
   if(view){
     const box=document.createElement('div');box.className='project-qr';
-    box.innerHTML='<img src="assets/jugar.png" alt="Código QR de acceso al juego">Escanea para jugar';
+    const qr=new Image();qr.src=ramoAsset('jugar.png');qr.alt='Código QR de acceso al juego';
+    box.append(qr,board.practiceOnly?'Juego publicado':'Escanea para jugar');
     $('content').append(box);action('Volver al juego',home,'link')
   }
   else{
@@ -154,6 +180,7 @@ const lines={
   'Prudencia…':'prudencia'
 };
 function say(msg,duration=1500,priority=0){
+  if(s.character.id!=='pablito')return;
   if(s.quoteUntil>s.t&&s.priority>priority)return;
   const key=lines[msg];
   if(key==='atacar'){
@@ -168,6 +195,23 @@ function say(msg,duration=1500,priority=0){
   s.speech=key?{key,at:s.t-count}:null;
   sound.syncSpeech()
 }
+// Cada frase se muestra al resolver un turno. La primera grabación sigue
+// sonando al terminar la cuenta atrás y el resto de las frases son bocadillos.
+function vincentLine(e){
+  if(!e){
+    s.quote='Premuda Premuda Premuda Premuda';
+    s.quoteUntil=1340;
+    s.speech={key:'premuda',at:-count};
+  }else{
+    const phrase=RamoVincent.phrases[e.slot];
+    if(!s.lives||!phrase||s.quoteUntil>s.t)return;
+    s.quote=phrase;s.quoteUntil=s.t+(phrase.length>25?2430:1850);
+    // Una descarga lenta de la introducción no debe cortar las últimas sílabas.
+    if(!s.speech||s.t-s.speech.at>=4273)s.speech=null
+  }
+  $('power-status').textContent=s.quote;
+  sound.syncSpeech()
+}
 function ribbon(text,life,priority=1,celebrate=false){
   if(s.banner&&s.banner.at+s.banner.life>s.t&&s.banner.priority>priority)return;
   s.banner={at:s.t,text,life,priority,celebrate}
@@ -175,7 +219,7 @@ function ribbon(text,life,priority=1,celebrate=false){
 function populate(){
   while(!s.objects.length||s.objects[s.objects.length-1].due<s.t+3600){
     const e=next();s.objects.push(e);
-    if(e.fromGroom||e.extra!=null)s.allies.push(e)
+    if(e.fromGroom||e.extra!=null||e.thrower)s.allies.push(e)
   }
 }
 async function begin(){
@@ -187,28 +231,39 @@ async function begin(){
   $('alias').value=name;$('alias').blur();sound.unlock();sound.stop();
   if(dialog)closePanel();
   $('start').disabled=true;$('message').textContent='Preparando el ramo…';
-  $('leaders').disabled=$('help').disabled=$('alias').disabled=true;
+  $('characters').disabled=$('leaders').disabled=$('help').disabled=$('alias').disabled=true;
   try{
     await art.ready;
-    session=await board.begin(name)
+    session=await board.begin(name,selected.id)
   }catch{
-    $('leaders').disabled=$('help').disabled=$('alias').disabled=false;
+    $('characters').disabled=$('leaders').disabled=$('help').disabled=$('alias').disabled=false;
     $('start').disabled=false;$('message').textContent='No se han cargado las imágenes. Recarga para volver a jugar.';return
   }
-  $('start').disabled=$('leaders').disabled=$('help').disabled=$('alias').disabled=false;$('message').textContent='';
-  next=schedule(session.seed);
-  s=Object.assign(state(session.seed),{objects:[],allies:[],effects:[],speed:0,walk:0,joy:0,hurt:0,
+  $('characters').disabled=$('start').disabled=$('leaders').disabled=$('help').disabled=$('alias').disabled=false;$('message').textContent='';
+  next=schedule(session.seed,selected.id);
+  s=Object.assign(state(session.seed,selected.id),{character:selected,objects:[],allies:[],effects:[],speed:0,walk:0,joy:0,hurt:0,
+    transformLeft:0,super:false,
     toss:-3000,still:0,quote:'',quoteUntil:0,priority:0,nextAttack:0,stage:0,reverseSeconds:0});
   const best=progress();s.mission=mission(best);
   populate();saved=null;inputClear();ending=0;count=3000;changed=-5000;
   setMode('count');$('number').textContent='3';
-  document.querySelector('.tutorial').textContent=controlHint+' ¡Que no se caigan los ramos!';
+  document.querySelector('.tutorial').textContent=controlHint+(s.character.voices?' ¡Que no se caigan los ramos!':'');
   if(best.runs)document.querySelector('.tutorial').textContent='Reto · '+s.mission.label;
-  if(session.offline)document.querySelector('.tutorial').append(document.createElement('br'),'Práctica local · Sin conexión al Top 5');
-  sound.start();sound.fx('tick');say('Pensé que sería divertido',1650,1);art.size();art.paint(s)
+  if(selected.id==='vincent')document.querySelector('.tutorial').replaceChildren(
+    touch?'Desliza para moverte.':'Muévete con el ratón, ← → o A y D.',
+    document.createElement('br'),'Freschello de Patxi · +1 vida');
+  if(s.cuervo)document.querySelector('.tutorial').textContent=controlHint+' Esquiva las marcas rojas. Patxi te ayuda a recuperar vidas.';
+  if(session.offline)document.querySelector('.tutorial').append(document.createElement('br'),board.practiceOnly||session.classic?'Práctica local':selected.id==='vincent'?'Práctica sin conexión':'Práctica local · Sin conexión al Top 5');
+  sound.start();sound.fx('tick');
+  if(selected.id==='vincent')vincentLine();
+  else say('Pensé que sería divertido',1650,1);
+  art.size();art.paint(s)
 }
 function loss(){
-  advanceMission();ending=1;setMode('over');sound.lose();
+  if(s.character.ending)s.ending=s.character.ending;
+  $('power-status').textContent=art.endTitles[s.ending];
+  if(s.ending==='dance')s.speech={key:'muero',at:0};
+  advanceMission();ending=1;setMode('over');sound.lose(s.ending);
   saved=board.submit(name,session,s).then(data=>({data}),()=>({failed:true}))
 }
 // Las metas se conservan en este navegador, nunca se envían al Top 5.
@@ -241,11 +296,13 @@ function results(){
   if(mode!=='over'&&dialog!=='card')return;
   releaseCard();sound.stop();setMode('results');
   const id=panel('results',art.endTitles[s.ending],'<div class="big">'+money(s.score)+' <small>puntos</small></div>'+
-    '<div class="stats"><span><span class="sprite s0"></span>'+s.caught+' ramos</span><span>Racha '+s.maxCombo+'</span><span>'+s.perfects+' perfectos</span></div>'+
+    (s.cuervo?'<p class="profile">Simuló la boda en bucle y se quedó sin RAM y sin ramo.</p>':'')+
+    (s.ending==='dance'?'<p class="profile">Vincent lo dio todo bailando La Mafia del Amor.</p>':'')+
+    '<div class="stats"><span><span class="sprite s0"></span>'+RamoShare.bouquets(s.caught)+'</span><span>Racha '+s.maxCombo+'</span><span>'+RamoShare.perfects(s.perfects)+'</span></div>'+
     '<p class="challenge'+(s.achieved?' achieved':'')+'">'+(s.achieved?'✓ Próximo reto':'Reto')+' · '+s.newMission+'</p><h3><span class="sprite s8"></span>Top 5 de la boda</h3><div id="rows" aria-live="polite">Guardando…</div>');
   action('Volver a jugar',begin);
   action('Compartir reto',openCard,'btn share');
-  action('Cambiar jugador',()=>{home();$('alias').select()},'link');
+  action('Cambiar jugador',()=>{home();$('select-'+selected.id).focus({preventScroll:true})},'link');
   const link=document.createElement('a');link.textContent='Volver a la boda';link.className='link';link.href=RAMO_CONFIG.invitation;$('actions').append(link);
   async function update(){
     const result=await saved;
@@ -268,7 +325,7 @@ async function openCard(){
     const card=await RamoShare.card(name,s);
     if(id!==showId){card.close();return}
     currentCard=card;
-    const img=new Image();img.src=card.href;img.alt=name+' · '+money(s.score)+' puntos en ¡A por el ramo!';
+    const img=new Image();img.src=card.href;img.alt=name+' · '+money(s.score)+' puntos con '+s.character.name+' en ¡A por el ramo!';
     $('preview').replaceChildren(img);
     if(card.canShare)action('Compartir tarjeta',async()=>{
       try{await card.share()}catch(err){
@@ -301,15 +358,19 @@ function close(){
 function step(dt){
   if(mode==='count'){
     const was=Math.ceil(count/1000);count-=dt;
-    if(count<=0){count=0;setMode('run');sound.fx('go')}
+    if(count<=0){count=0;setMode('run');$('power-status').textContent='';sound.fx('go')}
     else if(Math.ceil(count/1000)!==was){$('number').textContent=Math.ceil(count/1000);sound.fx('tick')}
     return
   }
   if(mode==='over'){
     ending+=dt;
-    if(ending>=5290)results();return
+    if(ending>=s.character.duration)results();return
   }
   if(mode!=='run')return;
+  // El reloj de los objetos se detiene durante la transformación.
+  if(s.transformLeft>0){s.transformLeft=Math.max(0,s.transformLeft-dt);return}
+  const {id,item}=s.character;
+  const voices=id==='pablito';
   s.t+=dt;
   const dir=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
   const flip=s.reverse>s.t?-1:1;
@@ -343,7 +404,8 @@ function step(dt){
   }
   s.joy=Math.max(0,s.joy-dt);s.hurt=Math.max(0,s.hurt-dt);
   s.effects=s.effects.filter(e=>e.at+e.life>s.t);
-  s.allies=s.allies.filter(e=>e.launch+850>s.t);
+  // El turno anterior determina cuándo puede entrar el siguiente invitado.
+  s.allies=s.allies.filter(e=>e.launch+(s.cuervo?3200:850)>s.t);
   for(const e of s.objects){
     if(e.wave&&e.slot===7&&s.t>=e.launch-warningLead&&!e.warned){
       say('Prudencia…',warningLead,3);e.warned=true
@@ -353,6 +415,10 @@ function step(dt){
     }
     if(e.launch>s.t||e.thrown)continue;
     e.thrown=true;
+    if(e.thrower){
+      sound.fx('attack');
+      continue
+    }
     if(!e.fromGroom||e.trade){s.toss=e.launch;s.throwSide=(e.trade?e.extra:e.x)<240?-1:1}
     if(e.slot===0){
       s.stage=e.stage;s.level=e.cycle+1;
@@ -362,31 +428,56 @@ function step(dt){
         if(e.cycle===1)sound.aside('think')
       }
     }
-    if(e.wave&&e.slot===7){say('¡PUM PUM PUM!',Math.max(1700,e.duration+720),3);ribbon('¡Tres seguidos!',690,1)}
-    if(e.trade)ribbon(e.kind===7?'¿Agua o 500?':s.lives<3?'¿Vida o 500?':'¡A por el oro!',Math.min(950,e.duration-50),4);
-    else if(e.extra!=null){ribbon('¡Elige uno!',915,4);if(!e.cycle)sound.aside('ready')}
-    else if(e.kind===4&&s.shield<e.due)ribbon('¡Cerveza! · Al revés',Math.min(1080,e.duration-80),2);
-    else if(e.kind===6&&s.lives<3)ribbon('Yogourt · +1 vida',795,1);
-    else if(e.trick)ribbon('¡Cuidado con Patxi!',770,1)
+    if(e.wave&&e.slot===7){say('¡PUM PUM PUM!',Math.max(1700,e.duration+720),3);ribbon(voices?'¡Tres seguidos!':'Ráfaga ×3',690,1)}
+    if(e.trade){
+      const choice=s.cuervo?(e.kind===7?'5 s de inmunidad o 500':s.lives<3?'+1 vida o 500':'500 puntos'):
+        voices?(e.kind===7?'¿Agua o 500?':s.lives<3?'¿Vida o 500?':'¡A por el oro!'):
+        (e.kind===7?'Agua o 500':s.lives<3?item+' o 500':'Ramo dorado · 500');
+      ribbon(choice,Math.min(950,e.duration-50),4)
+    }
+    else if(e.extra!=null){ribbon(voices?'¡Elige uno!':'100 o 500',915,4);if(!e.cycle)sound.aside('ready')}
+    // En Simulación se ven los lanzamientos, las dianas y sus efectos sin rótulos.
+    else if(s.cuervo&&e.fromGroom)continue;
+    else if(e.kind===4&&s.shield<e.due)ribbon(s.cuervo?'Al revés · 4 s':voices?'¡Cerveza! · Al revés':'Cerveza · Al revés',Math.min(1080,e.duration-80),2);
+    else if(e.kind===6&&(s.lives<3||id==='vincent'))ribbon(item+(s.lives<3?' · +1 vida':' · A tope'),795,voices?1:4);
+    else if(e.trick)ribbon(voices?'¡Cuidado con Patxi!':'Tacón · 1 s',770,1)
   }
   if(s.objects[0].due<=s.t){
-    const e=s.objects.shift(),r=resolve(s,e);
+    const e=s.objects.shift(),before=s.lives,r=resolve(s,e);
     if(r.effect!=='pass')sound.fx(r.milestone||r.triple?'streak':r.perfect?'perfect':r.effect);
     if(r.effect==='catch')s.joy=380;
     if(r.effect==='miss'){s.hurt=650;navigator.vibrate?.(40)}
-    if(r.effect==='beer')s.reverseSeconds=4;
-    if(r.effect==='bonus'&&e.kind===6&&s.lives>1&&r.text==='+1 vida')sound.aside('fine');
-    if(r.quote)say(r.quote,r.effect==='heel'?2370:r.effect==='beer'?1690:1800,r.milestone?1:2);
+    if(s.cuervo&&s.lives!==before){
+      if(s.lives===1){
+        s.super=true;s.transformLeft=RamoGuillermo.transformationMs;
+        s.hurt=0;sound.fx('transform');
+        $('power-status').textContent='Última vida. Guillermo se transforma en Super Cringermo.'
+      }else if(s.lives>1){
+        s.super=false;
+        $('power-status').textContent=(s.lives>before?'Vida recuperada. ':'Impacto. ')+s.lives+' vidas.'
+      }
+    }
+    if(s.cuervo&&e.kind===7&&r.effect==='shield')r.text='Inmune · 5 s';
+    if(r.effect==='beer'){
+      s.reverseSeconds=4;
+      if(!voices)r.text='Al revés · 4 s'
+    }
+    if(r.effect==='bonus'&&e.kind===6&&r.text==='+1 vida'){
+      if(voices)sound.aside('fine');
+      else{s.joy=380;s.restored=s.t}
+    }
+    if(id==='vincent')vincentLine(e);
+    else if(r.quote)say(r.quote,r.effect==='heel'?2370:r.effect==='beer'?1690:1800,r.milestone?1:2);
     if(r.milestone){
       const cheer={5:'¡Cinco seguidos!',10:'¡Diez del tirón!',20:'¡Veinte! ¡Qué manos!',30:'¡Treinta! ¡De leyenda!'};
-      ribbon(cheer[r.milestone]+' ×'+multiplier(s.combo),1150,3,true)
-    }else if(r.triple)ribbon('¡Tres perfectos! +300',820,1,true);
+      ribbon((voices?cheer[r.milestone]:'Racha '+s.combo)+' ×'+multiplier(s.combo),1150,3,true)
+    }else if(r.triple)ribbon(voices?'¡Tres perfectos! +300':'Triple · +300',820,1,true);
     if(r.text||!r.hit)s.effects.push({at:s.t,life:r.effect==='beer'?1000:655,x:r.target,bad:['miss','heel','beer'].includes(r.effect),text:r.text,
       confetti:r.hit&&['catch','bonus','shield'].includes(r.effect),drop:!r.hit?e.kind:undefined,
-      big:!!r.milestone||r.triple,perfect:r.perfect,triple:r.triple,burp:r.effect==='beer'});
+      big:!!r.milestone||r.triple,perfect:r.perfect,triple:r.triple,burp:r.effect==='beer'&&voices});
     if(!s.achieved&&s[s.mission.key]>=s.mission.goal){
       s.achieved=true;
-      if(!r.milestone&&!r.triple)ribbon('¡Reto conseguido!',1000,3,true)
+      if(!r.milestone&&!r.triple)ribbon(voices?'¡Reto conseguido!':'Reto completado',1000,3,true)
     }
     if(!s.lives){loss();return}
     populate()
@@ -396,7 +487,7 @@ function tick(ms){
   while(ms>.001&&['run','count','over'].includes(mode)){
     let dt=Math.min(ms,1000/120);
     if(mode==='run'){
-      const until=s.objects[0].due-s.t;
+      const until=s.transformLeft||s.objects[0].due-s.t;
       if(until>0)dt=Math.min(dt,until);
     }
     step(dt);ms-=dt
@@ -472,11 +563,19 @@ document.addEventListener('keyup',e=>keys.delete(e.code));
 // Mobile browsers can blur the window without hiding the game during a gesture.
 window.addEventListener('blur',()=>keys.clear());
 function background(){pause();sound.stop()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)background()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)background();
+  else if(mode==='over'&&s.ending==='dance'){last=performance.now();sound.syncSpeech()}
+});
 window.addEventListener('pagehide',background);
 window.addEventListener('resize',()=>{art.size();art.paint(s,ending)});
 window.addEventListener('hashchange',route);
 $('boda').href=RAMO_CONFIG.invitation;
+if(board.practiceOnly){
+  $('alias').placeholder='Tu apodo';
+  $('alias').setAttribute('aria-label','Tu apodo para la práctica local');
+  $('leaders').lastChild.textContent='Top 5 de práctica'
+}
 $('intro').onsubmit=e=>{e.preventDefault();begin()};
 $('start').disabled=false;
 $('alias').value=board.get('alias')||'';
@@ -489,9 +588,14 @@ $('skip').onclick=results;
 $('overlay').onclick=e=>{if(e.target===$('overlay')&&dialog!=='projection')close()};
 window.render_game_to_text=()=>JSON.stringify({
   mode,dialog,axes:'480 x 800, origen arriba izquierda, x derecha, y abajo, tiempos en ms',
+  character:selected.name,recovery:selected.item,endingCause:ending?art.endTitles[s.ending]:null,
   countdown:count,ending,t:s?.t,x:s?.x,score:s?.score,lives:s?.lives,combo:s?.combo,level:s?.level,phase:RamoRules.stages[s?.stage],mission:s?.mission?.label,achieved:!!s?.achieved,perfects:s?.perfects,triples:s?.triples,
-  visible:s?.objects.filter(e=>e.launch<=s.t).map(e=>({item:RamoRules.labels[e.kind],target:e.x,gold:e.extra,wind:e.gust,bounce:e.bounce,trick:e.trick,remaining:e.due-s.t})),
-  notice:s?.banner&&s.banner.at+s.banner.life>s.t?s.banner.text:null,reverse:s?.reverse,shield:s?.shield,double:s?.double,stun:s?.stun,quote:art.caption(s,ending)
+  ...(s?.cuervo?art.simulation(s,ending):{}),
+  ...(s?.character.id==='vincent'?{jersey:69,dance:ending?RamoVincent.phase(ending):null,
+    clip:sound.currentClip()}:{}),
+  visible:ending?[]:s?.objects.filter(e=>e.launch<=s.t).map(e=>({item:RamoCharacters.itemName(s.character,e.kind),target:e.x,gold:e.extra,wind:e.gust,bounce:e.bounce,trick:e.trick,remaining:e.due-s.t,
+    ...(s.cuervo?{from:e.thrower||(e.fromGroom?'Patxi':'Isabel'),dodge:!!e.thrower||[4,5].includes(e.kind),radius:e.radius}:{} )})),
+  notice:s?.transformLeft?'¡Super Cringermo!':!ending&&s?.banner&&s.banner.at+s.banner.life>s.t?s.banner.text:null,reverse:s?.reverse,shield:s?.shield,double:s?.double,stun:s?.stun,quote:art.caption(s,ending)
 });
 if(test){
   if(launchParams.get('prueba'))$('alias').value=launchParams.get('prueba');

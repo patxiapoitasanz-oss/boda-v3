@@ -2,17 +2,19 @@
 globalThis.RamoShare=(()=>{
   const url='https://patxiapoitasanz-oss.github.io/boda-v3/ramo/';
   const points=x=>x.toLocaleString('es-ES',{useGrouping:'always'});
+  const bouquets=n=>n+(n===1?' ramo':' ramos');
+  const perfects=n=>n+(n===1?' perfecto':' perfectos');
   const resources={};
   async function load(name){
     if(!resources[name]){
       const img=new Image();
-      img.src='assets/'+({bride:'bride.webp?v=8',jugar:'jugar.png'}[name]||name+'.webp');
+      img.src=ramoAsset({bride:'bride.webp?v=8',jugar:'jugar.png'}[name]||name+'.webp');
       await img.decode();resources[name]=img
     }
     return resources[name]
   }
   async function card(name,s){
-    const [bg,bride,player,logo,qr,icons]=await Promise.all(['lawn','bride','player','title','jugar','icons'].map(load));
+    const [bg,bride,player,logo,qr,icons]=await Promise.all(['lawn','bride',s.character.cover,'title','jugar','icons'].map(load));
     await document.fonts.ready;
     const c=document.createElement('canvas'),g=c.getContext('2d');
     c.width=1080;c.height=1350;
@@ -48,8 +50,10 @@ globalThis.RamoShare=(()=>{
     txt(points(s.score),540,572,190,gold,710,17);
     txt('PUNTOS',540,698,54,pink,420);
     box(222,745,636,93,40,navy);
-    txt(s.caught+' ramos   ·   Racha '+s.maxCombo+'   ·   '+s.perfects+' perfectos',540,795,39,butter,590);
-    draw(bride,206,1253,337,-.045);draw(player,869,1251,389,.05);
+    txt(bouquets(s.caught)+'   ·   Racha '+s.maxCombo+'   ·   '+perfects(s.perfects),540,795,39,butter,590);
+    draw(bride,206,1253,337,-.045);
+    if(s.character.id==='maria')draw(player,882,1251,360,.05);
+    else draw(player,869,1251,389,.05);
     g.save();g.translate(95,348);g.rotate(-.43);g.drawImage(icons,612,0,306,306,-96,-96,192,192);g.restore();
     g.save();g.translate(967,349);g.rotate(.39);g.drawImage(icons,0,0,306,306,-91,-91,182,182);g.restore();
     txt('¿Me superas?',540,909,57,butter,355,11);
@@ -68,5 +72,5 @@ globalThis.RamoShare=(()=>{
       share:()=>navigator.share({files:[file],title:'¡A por el ramo!',text}),
       close:()=>URL.revokeObjectURL(href)}
   }
-  return {card}
+  return {card,bouquets,perfects}
 })();

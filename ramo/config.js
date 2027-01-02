@@ -6,3 +6,5 @@ window.RAMO_CONFIG = {
   supabaseUrl: '',
   supabaseKey: ''
 };
+// El archivo portátil resuelve estos mismos nombres con recursos incrustados.
+window.ramoAsset = file => 'assets/' + file;

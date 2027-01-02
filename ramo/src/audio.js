@@ -12,18 +12,23 @@ globalThis.RamoSound=read=>{
   }
   reflect();
   const files={divertido:'divertido',atacar:'atacar',prudencia:'prudencia',
-    music:'arcade',voice:'estoy-bien',ready:'a-ver',beer:'burp'};
-  const lengths={divertido:2.395,atacar:2.1,prudencia:2.589};
+    music:'arcade',voice:'estoy-bien',ready:'a-ver',beer:'burp',
+    premuda:'premuda',muero:'muero'};
+  const forPlayer=key=>{
+    const {voices,vincent}=read();
+    return key==='music'||voices&&vincent===(key==='premuda'||key==='muero')
+  };
+  const lengths={divertido:2.395,atacar:2.1,prudencia:2.589,premuda:4.273,muero:4.412};
   let spoken=null,voiceSource=null,restoreVolume;
   const musicVolume=.30,backgroundVolume=.085;
-  const players={},pending=new Set();
+  const players={},pending=new Set(),requested=new Set();
   function later(fn,seconds){
     const id=setTimeout(()=>{pending.delete(id);fn()},seconds*1000);pending.add(id);return id
   }
   // Algunos navegadores pueden reproducir MP3 pero no ofrecen Web Audio.
   function direct(key){
     if(players[key])return players[key];
-    const player=new Audio('assets/'+files[key]+'.mp3');
+    const player=new Audio(ramoAsset(files[key]+'.mp3'));
     player.preload='auto';player.loop=key==='music';players[key]=player;
     return player
   }
@@ -47,27 +52,29 @@ globalThis.RamoSound=read=>{
         if(!Context)throw Error();
         ac=new Context();bus=ac.createGain();bus.gain.value=.83;bus.connect(ac.destination);
         level=ac.createGain();level.gain.value=musicVolume;level.connect(bus);
-        for(const [key,file] of Object.entries(files)){
-          fetch('assets/'+file+'.mp3').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
-            .then(buf=>ac.decodeAudioData(buf)).then(track=>{clips[key]=track})
-            .catch(()=>direct(key)).then(()=>{
-              if(key==='music')start();
-              const {speech,clock,mode}=read();
-              if(key!==speech?.key)return;
-              // La primera descarga puede acabar con la cuenta atrás ya en marcha.
-              // Aprovecha el margen del bocadillo para conservar el suspiro inicial.
-              if(key==='divertido'&&mode==='count'&&!muted)speech.at=Math.min(clock,-800);
-              syncSpeech()
-            })
-        }
-      }catch{
-        ac=null;
-        for(const key of Object.keys(files)){
-          const player=direct(key);
-          // Desbloqueo durante el gesto, sin adelantar el comienzo de la música.
-          player.muted=true;player.play()?.catch(()=>{});player.pause();player.muted=false
-        }
+      }catch{ac=null}
+    }
+    // Al volver a la portada puede cambiar el personaje sin recargar la página.
+    // Solo se cargan las grabaciones del personaje actual.
+    for(const [key,file] of Object.entries(files)){
+      if(requested.has(key)||!forPlayer(key))continue;
+      requested.add(key);
+      if(!ac){
+        const player=direct(key);
+        // Desbloqueo durante el gesto, sin adelantar el comienzo de la música.
+        player.muted=true;player.play()?.catch(()=>{});player.pause();player.muted=false;
+        continue
       }
+      fetch(ramoAsset(file+'.mp3')).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
+        .then(buf=>ac.decodeAudioData(buf)).then(track=>{clips[key]=track})
+        .catch(()=>direct(key)).then(()=>{
+          if(key==='music')start();
+          const {speech,clock,mode,voices}=read();
+          if(!voices||key!==speech?.key)return;
+          // La primera descarga puede acabar con la cuenta atrás ya en marcha.
+          if((key==='divertido'||key==='premuda')&&mode==='count'&&!muted)speech.at=Math.min(clock,-800);
+          syncSpeech()
+        })
     }
     if(ac&&ac.state!=='running')ac.resume().catch(()=>{})
   }
@@ -98,6 +105,7 @@ globalThis.RamoSound=read=>{
     music.connect(level);music.start(0,(read().time/1000)%clips.music.duration)
   }
   function sample(key,at=0,offset=0,duration=0,volume=1){
+    if(!forPlayer(key))return;
     if(players[key])return playDirect(key,at,offset,duration,volume);
     if(!ac||muted||!clips[key])return;
     const source=keep(ac.createBufferSource());source.buffer=clips[key];
@@ -124,8 +132,9 @@ globalThis.RamoSound=read=>{
   }
   // El reloj de la partida se congela al pausar y empieza en -3000 durante la cuenta.
   function syncSpeech(){
-    const {speech,clock}=read();
-    if(muted||!active()||speech===spoken)return;
+    const {speech,clock,voices,vincent,mode}=read();
+    const dancing=vincent&&mode==='over'&&speech?.key==='muero';
+    if(!voices||muted||(!active()&&!dancing)||speech===spoken)return;
     if(voiceSource){
       if(voiceSource.pause)voiceSource.pause();else voiceSource.stop();
       voiceSource=null;voiceEnds=0;duck(0)
@@ -143,7 +152,7 @@ globalThis.RamoSound=read=>{
   }
   function aside(type){
     const at=ac?.currentTime??performance.now()/1000;
-    if(muted||at<voiceEnds||!active())return;
+    if(!read().voices||read().vincent||muted||at<voiceEnds||!active())return;
     // Fragmentos del audio aportado. Solo suenan en momentos concretos.
     const [key,offset,length,volume]={
       think:['ready',.74,1.20,.95],ready:['ready',1.22,.72,.95],fine:['voice',3.04,1.14,.91]
@@ -153,31 +162,47 @@ globalThis.RamoSound=read=>{
     duck(length);
     voiceSource=sample(key,0,offset,length,volume)
   }
-  function lose(){
-    stop();sample('voice',0,0,0,.98);sample('voice',4.05,3.04,0,.98)
+  function lose(cause){
+    stop();
+    if(cause==='dance'){syncSpeech();return}
+    if(cause==='overload'){fx('crash');return}
+    if(!read().voices){fx('tired');return}
+    sample('voice',0,0,0,.98);sample('voice',4.05,3.04,0,.98)
   }
   function fx(type){
     if(muted)return;
-    if(type==='beer'&&(clips.beer||players.beer)){
+    if(type==='beer'&&forPlayer('beer')&&(clips.beer||players.beer)){
       sample('beer',.10,0,0,1.18);voiceEnds=(ac?.currentTime??performance.now()/1000)+1;return
     }
     if(!ac)return;
     const [from,to,dur]=({beer:[120,39,.63],catch:[510,1180,.12],perfect:[770,1730,.15],
       bonus:[350,1620,.23],miss:[320,75,.39],heel:[190,48,.23],tick:[640,430,.1],go:[450,970,.19],
       shield:[290,1490,.2],streak:[450,1910,.30],pop:[1050,555,.08],clear:[600,1250,.19],
-      gust:[360,135,.19],rebound:[250,810,.10]})[type]||[];
+      transform:[115,1380,.68],attack:[840,225,.145],crash:[770,35,1.22],
+      tired:[435,67,1.05],gust:[360,135,.19],rebound:[250,810,.10]})[type]||[];
     if(!from)return;
     const t=ac.currentTime;
     const gen=keep(ac.createOscillator()),gain=ac.createGain();
-    gen.type=type==='beer'?'sawtooth':type==='perfect'?'sine':'triangle';
+    gen.type=type==='beer'?'sawtooth':type==='perfect'?'sine':type==='crash'?'square':'triangle';
     gen.frequency.setValueAtTime(from,t);gen.frequency.exponentialRampToValueAtTime(to,t+dur);
-    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(type==='pop'?.045:.125,t+.012);
+    gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(type==='pop'||type==='crash'?.045:.125,t+.012);
     gain.gain.exponentialRampToValueAtTime(.001,t+dur);
     gen.connect(gain);gain.connect(bus);gen.start(t);gen.stop(t+dur)
   }
   function toggle(){
     muted=!muted;reflect();
-    if(muted)stop();else{unlock();if(active())start();fx('tick')}
+    if(muted)stop();
+    else{
+      unlock();
+      if(read().mode==='over'&&read().vincent){syncSpeech();return}
+      if(active())start();
+      fx('tick')
+    }
   }
-  return {unlock,start,stop,lose,fx,aside,toggle,syncSpeech}
+  function currentClip(){
+    if(muted||!spoken||!voiceSource)return null;
+    const {clock}=read(),{key,at}=spoken;
+    return clock-at<(clips[key]?.duration??lengths[key])*1000?key:null
+  }
+  return {unlock,start,stop,lose,fx,aside,toggle,syncSpeech,currentClip}
 };

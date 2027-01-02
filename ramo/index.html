@@ -9,14 +9,19 @@
   <link rel="icon" href="assets/flor.svg">
   <link rel="preload" href="assets/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/bg.webp" as="image">
-  <link rel="stylesheet" href="src/style.css?v=9">
-  <script defer src="config.js?v=7"></script>
-  <script defer src="src/rules.js?v=5"></script>
-  <script defer src="src/board.js?v=5"></script>
-  <script defer src="src/draw.js?v=9"></script>
-  <script defer src="src/audio.js?v=10"></script>
-  <script defer src="src/share.js?v=8"></script>
-  <script defer src="src/game.js?v=10"></script>
+  <link rel="stylesheet" href="src/style.css?v=16">
+  <script defer src="config.js?v=16"></script>
+  <script defer src="src/rules.js?v=13"></script>
+  <script defer src="src/board.js?v=16"></script>
+  <script defer src="src/characters.js?v=16"></script>
+  <script defer src="src/maria.js?v=1"></script>
+  <script defer src="src/simulacion.js?v=3"></script>
+  <script defer src="src/guillermo.js?v=2"></script>
+  <script defer src="src/vincent.js?v=1"></script>
+  <script defer src="src/draw.js?v=16"></script>
+  <script defer src="src/audio.js?v=16"></script>
+  <script defer src="src/share.js?v=13"></script>
+  <script defer src="src/game.js?v=16"></script>
 </head>
 <body data-mode="home">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -25,6 +30,7 @@
   <symbol id="mute" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-5v16l-5-5H3z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
   <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21q0-7 8-7t8 7z"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3v18l15-9Z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="4"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
   <symbol id="stop" viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
@@ -32,15 +38,17 @@
 <main id="stage">
   <div id="garden"></div>
   <canvas id="field" width="510" height="800" aria-label="Mueve al jugador para atrapar los ramos. Pulsa Esc para pausar."></canvas>
+  <div id="power-status" role="status" aria-atomic="true"></div>
   <section id="home" aria-label="Inicio">
     <h1><img src="assets/title.webp" alt="¡A por el ramo!" fetchpriority="high"></h1>
     <div class="actors" aria-hidden="true">
       <div class="bride-shadow"><img class="bride" src="assets/bride.webp?v=8" alt=""></div>
-      <img class="runner" src="assets/player.webp" alt="">
+      <div class="runner-shadow"><img class="runner" src="assets/player.webp" alt=""></div>
       <div class="toss"><span class="sprite s0"></span></div>
       <svg class="trail"><path/></svg>
     </div>
     <form id="intro">
+      <fieldset id="characters" aria-label="Elige personaje"></fieldset>
       <label class="name"><svg><use href="#person"/></svg><input id="alias" maxlength="18" placeholder="Tu apodo público" autocomplete="nickname" aria-label="Tu nombre o apodo. Tu apodo y tu récord serán públicos." required pattern=".*\S.*"></label>
       <button class="btn main" id="start" type="submit" disabled><svg><use href="#play"/></svg>Jugar</button>
       <button type="button" class="btn rank" id="leaders"><span class="sprite s8"></span>Top 5 de la boda</button>
